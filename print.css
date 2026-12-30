@@ -1,0 +1,70 @@
+/* MindSheet v2.23 — печать карты (P1).
+   Экран: слоя нет. Печать: остаётся ТОЛЬКО слой (шапка, рейл, полоса листов,
+   док, панели, меню, тост и модалки скрыты). Подключается последним в
+   index.html, чтобы перебить остальные правила. */
+
+#print-layer { display: none; }
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* всё, что не печатный слой, — не печатаем */
+  body > * { display: none !important; }
+  body > #print-layer { display: block !important; }
+
+  #print-layer {
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #141210;
+    background: #ffffff;
+  }
+
+  #print-layer .print-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12mm;
+    margin: 0 0 6mm;
+    font: 600 11pt/1.3 -apple-system, system-ui, "Helvetica Neue", sans-serif;
+    color: #141210;
+  }
+  #print-layer .print-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #print-layer .print-brand {
+    flex: 0 0 auto;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: #625c54;
+  }
+
+  #print-layer img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 16mm);
+    margin: 0 auto;
+    object-fit: contain;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+}
+
+/* На экране слой не показываем даже при снятом hidden (после печати). */
+@media screen {
+  #print-layer { display: none !important; }
+}

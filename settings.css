@@ -1,0 +1,715 @@
+/* MindSheet v1.3.2 — окно настроек на ⌘, (ПЛАН-v1.3.2 §5).
+   Модальный слой ВНУТРИ окна: #settings > .settings-scrim + .settings-card.
+   Токены — ui.css (:root), обе темы. Вкладки слева 172 px, панель справа. */
+
+#settings {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 1.13: окно ровно 50vh — паддинг не оставляем, иначе карточка вылезает */
+  padding: 12px 16px;
+}
+#settings[hidden] { display: none; }
+
+.settings-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: settings-scrim-in 160ms var(--ease) both;
+}
+
+.settings-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* 1.13 (§3): размер зависит ТОЛЬКО от окна, не от наполнения раздела.
+     «Четверть экрана» по площади = половина ширины × половина высоты.
+     height (не max-height) — короткий раздел больше не даёт низкое окно;
+     лишнее прокручивает сама .settings-pane. */
+  /* 2.16 (§4.1): окно было 50vw×50vh — для «Темы» оставалась пустая
+     нижняя половина. Уменьшили до 620×420 (панель по-прежнему скроллится). */
+  /* 2.32: окно настроек занимает почти весь экран - небольшие поля от краёв
+     (совпадают с padding #settings: 16px по бокам, 12px сверху и снизу). */
+  width: calc(100vw - 32px);
+  height: calc(100vh - 24px);
+  min-width: 0;
+  min-height: 0;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 24px);
+  box-sizing: border-box;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .18), 0 2px 8px rgba(0, 0, 0, .08);
+  overflow: hidden;
+  animation: prism-modal-in var(--dur-modal) var(--ease) both;
+}
+html[data-theme="dark"] .settings-card {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+@keyframes prism-modal-in {
+  from { opacity: 0; transform: translateY(14px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1.14: анимация открытия и закрытия окна настроек.
+   Открытие 240 мс (карточка) — закрытие быстрее, 170 мс.
+   ───────────────────────────────────────────────────────────── */
+@keyframes settings-card-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(8px) scale(.97); }
+}
+@keyframes settings-scrim-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes settings-fade-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* закрытие: класс ставит settings.js, после animationend окно скрывается */
+#settings.is-closing .settings-card {
+  animation: settings-card-out 170ms cubic-bezier(.4, 0, 1, 1) both;
+}
+#settings.is-closing .settings-scrim {
+  animation: settings-scrim-out 170ms ease-in both;
+}
+#settings.is-closing .settings-tabs,
+#settings.is-closing .settings-pane,
+#settings.is-closing .settings-foot { animation: none; }
+
+/* содержимое «оживает» чуть позже карточки */
+#settings.is-open .settings-tabs { animation: settings-fade-up 200ms 40ms ease-out both; }
+#settings.is-open .settings-pane { animation: settings-fade-up 200ms 60ms ease-out both; }
+
+/* уважаем настройку «меньше движения» */
+@media (prefers-reduced-motion: reduce) {
+  .settings-card, .settings-scrim,
+  #settings.is-open .settings-tabs, #settings.is-open .settings-pane,
+  #settings.is-closing .settings-card, #settings.is-closing .settings-scrim {
+    animation: none !important;
+  }
+}
+@keyframes settings-scrim-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ───────────── шапка ───────────── */
+.settings-head {
+  flex: 0 0 auto;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 20px;
+  border-bottom: 1px solid var(--line-soft);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.settings-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+.settings-head-spacer { flex: 1 1 auto; }
+.settings-close {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.settings-close svg { width: 15px; height: 15px; display: block; pointer-events: none; }
+.settings-close:hover { background: var(--panel-2); color: var(--ink); }
+.settings-close:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ───────────── тело: вкладки | панель ───────────── */
+.settings-body {
+  position: relative;      /* 2.17: якорь для индикатора прокрутки ::after */
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;   /* 1.13: разделы сверху, панель под ними */
+  min-height: 0;
+}
+
+/* 2.17 (бэклог 2.16): индикатор «ниже есть ещё» — растворяющийся край с ⌄.
+   Виден, только пока панель прокручивается дальше вниз. */
+.settings-body::after {
+  content: '⌄';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+  pointer-events: none;
+  color: var(--ink-2);
+  font: 600 14px/1 var(--font-body);
+  background: linear-gradient(to bottom, transparent, var(--panel) 78%);
+  border-radius: 0 0 14px 14px;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.settings-body.can-scroll-down::after { opacity: 1; }
+
+.settings-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: row;      /* 1.13: горизонтальный ряд иконок */
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-right: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-1);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.settings-tab {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 38px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-tab);
+  font: 500 12.5px/1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.settings-tab:hover { background: var(--panel-2); color: var(--ink); }
+.settings-tab.is-active {
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* 1.13: активный раздел — подложка, а не полоска слева (разделы теперь сверху) */
+.settings-tab.is-active::before { display: none; }
+.settings-tab svg { width: 17px; height: 17px; display: block; pointer-events: none; stroke-width: 1.9; }
+.settings-tab:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+.settings-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 28px 56px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink-2) 45%, transparent) transparent;
+}
+.settings-pane::-webkit-scrollbar { width: 8px; }
+.settings-pane::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink-2) 42%, transparent);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.settings-pane::-webkit-scrollbar-thumb:hover { background: var(--ink-2); background-clip: padding-box; }
+.settings-pane::-webkit-scrollbar-track { background: transparent; }
+
+/* ───────────── типографика панели ───────────── */
+.settings-h {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.settings-note {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 56ch;
+}
+.settings-caption {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: .4px;
+  color: var(--ink-2);
+}
+.settings-caption-inline {
+  font-size: 11px;
+  color: var(--ink-2);
+}
+/* 2.2: «Раскладка и вид» — второй смысловой блок (быстрый захват) */
+.settings-h-sep {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.settings-kbd {
+  display: inline-block;
+  padding: 1px 6px 2px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--panel-2, transparent);
+}
+.settings-field { margin: 0 0 18px; }
+.settings-label {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.settings-value { font-size: 12.5px; color: var(--ink); }
+.settings-value b { font-weight: 600; }
+.settings-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ── 2.27: список моделей в «Настройках → ИИ» (в потоке панели) ──
+   Поле «Модель» + кнопка + список — один блок. Карточка 620×420 и так
+   скроллится, поэтому список не абсолютный: иначе его клипало бы краем. */
+.settings-model-field { margin-bottom: 12px; }
+.settings-models-pop {
+  margin-top: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.settings-models-pop[hidden] { display: none !important; }
+/* product.css грузится после settings.css и задаёт .settings-input height 34 —
+   фильтру нужен свой размер, поэтому селектор из двух классов. */
+.settings-input.settings-models-filter { height: 28px; font-size: 12px; margin-bottom: 4px; }
+.settings-models-list { max-height: 156px; overflow: auto; }   /* 5 строк × 30 + запас */
+.settings-model {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: 12px/30px var(--font-mono);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.settings-model:hover { background: var(--panel-3); }
+.settings-model.is-active { color: var(--amber); font-weight: 600; }
+.settings-model:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.settings-model-empty { padding: 8px; font-size: 11.5px; color: var(--ink-2); }
+
+/* ───────────── сегменты ───────────── */
+.settings-seg-row {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+}
+.settings-seg {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 84px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 12px/1 var(--font-body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.settings-seg svg { width: 15px; height: 15px; display: block; flex: 0 0 auto; pointer-events: none; }
+.settings-seg span { pointer-events: none; }
+.settings-seg:hover { color: var(--ink); background: var(--panel-3); }
+.settings-seg.is-active {
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line), var(--chrome-shadow);
+}
+.settings-seg.is-active svg { color: var(--amber); }
+.settings-seg:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+/* ───────────── тумблеры ───────────── */
+.settings-toggles { display: flex; flex-direction: column; }
+.settings-toggles-sep {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+.settings-toggle-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 4px 2px;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.settings-toggle-row:hover { background: var(--panel-2); }
+.settings-toggle-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.settings-toggle-hint { font-size: 11px; color: var(--ink-2); }
+.settings-toggle {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.settings-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background var(--dur-hover) var(--ease);
+}
+.settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform var(--dur-hover) var(--ease);
+}
+.settings-toggle:checked + .settings-switch { background: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.settings-toggle:checked + .settings-switch::after { transform: translateX(14px); }
+.settings-toggle:focus-visible + .settings-switch { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ───────────── ползунок ───────────── */
+.settings-range-row { display: flex; align-items: center; gap: 12px; }
+.settings-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+.settings-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-3);
+}
+.settings-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--chrome-shadow);
+  transition: border-color var(--dur-hover) var(--ease);
+}
+.settings-range:hover::-webkit-slider-thumb { border-color: var(--amber); }
+.settings-range:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 4px; }
+.settings-range-out {
+  flex: 0 0 48px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  text-align: right;
+}
+
+/* ───────────── тема: палитра-превью ───────────── */
+.settings-preview { display: flex; gap: 6px; margin-top: 6px; }
+.settings-preview-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  /* 2.16 (§4.1): первые два образца (bg0/panel) сливались с фоном карточки —
+     рамка + внутренняя подложка дают видимый контур в обеих темах. */
+  border: 1px solid var(--swatch-ring);
+  /* 2.16: второй контур через 1 px фона — «карточка» (panel) не сливается */
+  outline: 1px solid var(--swatch-ring);
+  outline-offset: 1px;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+
+/* ───────────── файлы ───────────── */
+.settings-export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 6px;
+}
+.settings-export-grid .btn {
+  height: auto;
+  padding: 8px 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-weight: 600;
+}
+.settings-export-grid .btn span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: .3px;
+  color: var(--ink-2);
+}
+
+/* ───────────── о программе ───────────── */
+.settings-about-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.settings-about-logo {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: #f2b378;
+  background: radial-gradient(circle at 28% 20%, rgba(242, 179, 120, .18), transparent 62%), #15120e;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  user-select: none;
+}
+.settings-about-logo svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+/* 2.32: знак MindSheet - как на сайте (site/index.html .brand-mark),
+   тёмная плитка #15120e с янтарным знаком #f2b378, как иконка приложения.
+   Прежний PNG-логотип не используется, prism-logo.png оставлен в web как история. */
+.settings-about-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--ink);
+}
+.settings-keys {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.settings-keys td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink);
+  vertical-align: middle;
+}
+.settings-keys tr:last-child td { border-bottom: 0; }
+.settings-keys td:first-child { width: 160px; }
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ───────────── подвал ───────────── */
+.settings-foot {
+  flex: 0 0 auto;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 16px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--panel);
+}
+.settings-foot-spacer { flex: 1 1 auto; }
+
+/* ───────────── reduced-motion ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .settings-card,
+  .settings-scrim,
+  .settings-switch::after,
+  .settings-switch,
+  .settings-seg,
+  .settings-tab { animation: none !important; transition: none !important; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1.15: вкладка «MCP-сервер».
+   ───────────────────────────────────────────────────────────── */
+.mcp-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.mcp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-dim, #8d877d);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .04);
+  transition: background var(--dur-hover) var(--ease);
+}
+.mcp-dot.is-on { background: #5f8f88; box-shadow: 0 0 0 3px rgba(95, 143, 136, .16); }
+
+.mcp-path {
+  margin-bottom: 8px;
+}
+.mcp-path code {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  font: 11.5px/1.45 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.mcp-json {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  font: 11.5px/1.5 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: var(--ink-2);
+  /* 2.19 (3.10): длинный путь в JSON переносится, а не даёт горизонтальный скролл */
+  white-space: pre-wrap;
+  word-break: break-all;
+  overflow-x: hidden;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+/* ── 2.32: вкладка «Аккаунт» — код восстановления и сообщения ── */
+.sync-rc-block {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2, transparent);
+}
+.sync-rc-code {
+  margin: 4px 0 8px;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: var(--ink);
+  -webkit-user-select: all;
+  user-select: all;
+}
+#sync-msg {
+  display: block;
+  min-height: 16px;
+  margin-top: 8px;
+}
+
+/* 2.34: вход по коду восстановления — ссылка-раскрывашка и форма */
+.sync-recover-toggle-row {
+  margin-top: 4px;
+}
+.sync-recover-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--amber, #c98a4b);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sync-recover-toggle:hover { color: var(--ink, #2a2723); }
+.sync-recover-toggle:focus-visible {
+  outline: 2px solid var(--amber, #c98a4b);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sync-recover-form {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #e5e0d7);
+  border-radius: 10px;
+  background: var(--panel-2, transparent);
+}
+.sync-recover-form[hidden] { display: none !important; }
+.sync-recover-form .settings-field { margin-bottom: 10px; }
+.sync-recover-form .settings-caption { margin-bottom: 10px; }
+.sync-recover-code {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* 2.32: окно настроек стало почти во весь экран - на широких окнах
+   содержимое панели идёт колонкой по центру (не шире 860px), чтобы
+   не прилипало к левому краю и справа не оставалось пустоты. */
+@media (min-width: 1000px) {
+  .settings-pane {
+    padding-left: max(28px, calc((100% - 860px) / 2));
+    padding-right: max(28px, calc((100% - 860px) / 2));
+  }
+}

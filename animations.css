@@ -1,0 +1,355 @@
+/* MindSheet v1.5 — анимации тем и ветвей (ПЛАН-v1.5 §4.2, §5.3, §6.1, §7, §8.3).
+   Здесь только @keyframes и классы; что анимировать и когда — решает animations.js.
+
+   ── ГЛАВНОЕ, что выяснилось замерами в браузере ──
+   g.smm-node позиционируется АТРИБУТОМ transform="matrix(1,0,0,1,x,y)".
+   Если повесить на него CSS-анимацию transform, браузер на время кадра
+   подменяет атрибут своими стилями — узел прыгает на сотни пикселей.
+   Проверено трижды: transform-box: fill-box (прыжок −500 px), origin в
+   абсолютных координатах (−262 px), origin 0 0 без transform-box. Любой
+   вариант ломает позиционирование — это и есть риск R2 из плана.
+
+   Поэтому приём такой:
+     • ЖИВОЙ узел получает только opacity (масштаб не трогаем — позиция цела);
+     • МАСШТАБ и «перелёт» 1.035 играет КЛОН в группе g.prism-ghost-group
+       ВНУТРИ живого <svg> карты (1.5.1 §3.3): у самой группы нет
+       transform-атрибута, поэтому fill-box + transform-origin работает и
+       ничего не сдвигает. Координаты у клона те же, что у живой темы, —
+       смещения в угол окна нет.
+     • Удаление — тоже клон (§5.2), он «сжимается и тает» поверх опустевшего места.
+
+   Ветки: <path> в .smm-line-container, у каждого есть свой d; анимируем
+   stroke-dashoffset по длине кривой (line.length() из движка) — §6.1.
+*/
+
+/* ───────────── токены 1.5 ───────────── */
+:root {
+  --prism-ease-out: cubic-bezier(.16, 1, .3, 1);   /* «выпрыгивание» */
+  --prism-ease-soft: cubic-bezier(.2, .8, .2, 1);  /* основная */
+  --prism-ease-in: cubic-bezier(.4, 0, .7, .3);    /* удаление */
+  --prism-dur-node: 420ms;
+  --prism-dur-edge: 620ms;
+  --prism-dur-out: 300ms;
+  --prism-stagger: 28ms;
+  --prism-stagger-max: 240ms;
+}
+
+/* ───────────── 1.5: база — без «прорисовки всего» на каждой перерисовке ─────────────
+   До 1.5 ui.css §3.2.5 вешал prism-node-in на ВСЕ g.smm-node и прорисовку на
+   ВСЕ линии при каждом node_tree_render_end. Теперь это делает только
+   animations.js и только для новых узлов/ветвей. */
+#map g.smm-node {
+  animation: none;
+}
+#map .smm-line-container > path {
+  animation: none;
+}
+
+/* ───────────── §4.2 живая тема: проявление (позиция не трогается — R2) ───────────── */
+@keyframes prism-node-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+#map g.smm-node.prism-node-appear {
+  animation: prism-node-fade-in 300ms var(--prism-ease-soft) both;
+  animation-delay: var(--prism-delay, 0ms);
+}
+
+/* текст догоняет форму на 120 мс (§4.1 п.4) */
+@keyframes prism-text-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#map g.smm-node.prism-node-appear .smm-text-node-wrap,
+#map g.smm-node.prism-node-appear .smm-richtext-node-wrap {
+  animation: prism-text-in 260ms var(--prism-ease-soft) 120ms both;
+}
+
+/* ───────────── §4.2 масштаб и перелёт — на КЛОНЕ ─────────────
+   1.5.1 §3.3 (подход Б): клон лежит в g.prism-ghost-group ВНУТРИ живого
+   <svg> карты, поэтому его координаты совпадают с живой темой. У самой
+   группы нет transform-атрибута, так что fill-box + origin работают. */
+@keyframes prism-node-in {
+  0%   { opacity: 0; transform: scale(.72); }
+  55%  { opacity: 1; transform: scale(1.035); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+g.prism-ghost-group,
+.prism-ghost-group {
+  pointer-events: none;
+}
+g.prism-ghost-group g.smm-node.prism-ghost-enter,
+.prism-ghost-group g.smm-node.prism-ghost-enter {
+  transform-box: fill-box;
+  transform-origin: var(--prism-origin, 0% 50%);
+  animation: prism-node-in var(--prism-dur-node) var(--prism-ease-out) both;
+  animation-delay: var(--prism-delay, 0ms);
+  pointer-events: none;
+}
+/* клоны — картинка: не ловят мышь и не мерцают на стыках */
+g.prism-ghost-group g.smm-node,
+.prism-ghost-group g.smm-node {
+  pointer-events: none;
+}
+
+/* ───────────── §5.3 удаление ───────────── */
+@keyframes prism-node-out {
+  0%   { opacity: 1; transform: scale(1); filter: blur(0); }
+  100% { opacity: 0; transform: scale(.82); filter: blur(2px); }
+}
+
+g.prism-ghost-group g.smm-node.prism-node-ghost,
+.prism-ghost-group g.smm-node.prism-node-ghost {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: prism-node-out var(--prism-dur-out) var(--prism-ease-in) both;
+  animation-delay: var(--prism-delay, 0ms);
+  pointer-events: none;
+}
+
+/* ───────────── §6.1 ветка: рисование по длине пути ───────────── */
+#map .smm-line-container > path.prism-edge-appear {
+  stroke-dasharray: var(--prism-len, 400) 9999;
+  animation: prism-edge-draw var(--prism-dur-edge) var(--prism-ease-soft) both;
+  animation-delay: var(--prism-delay, 0ms);
+}
+@keyframes prism-edge-draw {
+  from { stroke-dashoffset: var(--prism-len, 400); }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ветка гаснет при удалении / сворачивании */
+#map .smm-line-container > path.prism-edge-collapse {
+  animation: prism-edge-collapse 300ms var(--prism-ease-in) both;
+}
+@keyframes prism-edge-collapse {
+  from { opacity: .9; }
+  to   { opacity: 0; }
+}
+
+/* ───────────── §7 остальное ───────────── */
+
+/* наведение: мягкое, 160 мс */
+#map g.smm-node {
+  transition: filter var(--dur-hover, 160ms) var(--prism-ease-soft);
+}
+#map g.smm-node:hover {
+  filter: brightness(1.06) drop-shadow(0 1.5px 2px rgba(0, 0, 0, .18));
+}
+
+/* рамка выделения — плавное появление */
+#map rect.smm-hover-node {
+  transition: stroke-opacity 180ms var(--prism-ease-soft),
+              fill-opacity 180ms var(--prism-ease-soft);
+}
+
+/* ───────────── §4.3 сворачивание подтем ─────────────
+   Клон подтемы на живом полотне: уменьшается и уезжает к родителю.
+   --prism-to-parent: −40px у правой ветви, +40px у левой (считает JS).
+   --prism-pos: узел держит свою позицию атрибутом transform="matrix(...)", а
+   CSS-transform в SVG зависит от transform-box: при fill-box клон сначала
+   сжимается в (0,0) холста — отсюда прыжок в угол. Оставляем стандартный
+   view-box (случай «manualTranslate» замерен: ровно на месте живой темы),
+   поэтому translate(var(--prism-pos, 0px)) просто возвращает клону позицию. */
+@keyframes prism-child-collapse {
+  from {
+    opacity: 1;
+    transform: translate(var(--prism-pos, 0px), 0px) scale(1) translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--prism-pos, 0px), 0px) scale(.6) translateX(var(--prism-to-parent, -40px));
+  }
+}
+g.smm-node.prism-node-collapsing,
+.prism-ghost-group g.smm-node.prism-node-collapsing,
+#map g.smm-node.prism-node-collapsing {
+  transform-box: view-box;
+  transform-origin: var(--prism-origin, 0% 50%);
+  animation: prism-child-collapse 300ms cubic-bezier(.4, 0, .7, .3) both;
+  animation-delay: var(--prism-delay, 0ms);
+  pointer-events: none;
+}
+
+/* ───────────── §5 обводка наведения: плавное появление ─────────────
+   Движок сам держит правило в <style>, который он вставляет в <head> ПРИ СТАРТЕ,
+   то есть ДО наших файлов, и переключает обводку через display:
+
+     .smm-hover-node { display: none; opacity: .6; stroke-width: 1 }
+     .smm-node:not(.smm-node-dragging):hover .smm-hover-node { display: block }
+
+   display не анимируется, поэтому обводка и появлялась рывком (§5.3, строка
+   «display»). Меняем её на постоянный display: block и ведём появлением
+   opacity. Селекторы не перебивают движковые: у них .smm-hover-node — 0,1,0,
+   а у нас g.smm-node .smm-hover-node — 0,1,1. */
+#map g.smm-node .smm-hover-node,
+#map rect.smm-hover-node {
+  display: block;
+  opacity: 0;
+  transition: opacity 180ms var(--prism-ease-soft),
+              stroke-opacity 180ms var(--prism-ease-soft),
+              fill-opacity 180ms var(--prism-ease-soft);
+}
+/* 2.6 §4 — при переходе стрелками движок делает тему активной (.active).
+   Рамка .smm-hover-node у активной темы больше не показывается: она выглядела
+   как рамка фокуса, которая таскается за курсором по карте. Наведение мышью
+   (hover) и подсветка из поиска (.smm-node-highlight) остаются как были. */
+#map g.smm-node:not(.smm-node-dragging):hover .smm-hover-node,
+#map g.smm-node-highlight .smm-hover-node {
+  opacity: .6;
+}
+/* подсветка «нашёл» из поиска — заметнее (единственная рамка по фокусу) */
+#map g.smm-node-highlight .smm-hover-node {
+  opacity: 1;
+  stroke-width: 2;
+}
+/* 2.6 §4: у активной темы рамки нет — ни hover-рамки, ни outline от фокуса.
+   :not(.smm-node-highlight) — поиск ставит .active ВМЕСТЕ с .smm-node-highlight,
+   и подсветка «нашёл» обязана остаться видимой (ПЛАН-v2.8 §4.3). */
+#map g.smm-node.active:not(.smm-node-highlight) .smm-hover-node {
+  opacity: 0;
+  stroke-width: 0;
+}
+#map g.smm-node.active:focus,
+#map g.smm-node.active .smm-node-shape {
+  outline: none;
+}
+
+/* перетаскивание: тень под темой */
+#map g.smm-node.smm-node-is-drag,
+#map g.smm-node:active {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .22));
+}
+
+/* смена листа: board-in 1.4.3 + сдвиг 8 px вверх (§7) */
+@keyframes prism-board-in-15 {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.board-in {
+  animation: prism-board-in-15 340ms var(--prism-ease-soft) both;
+}
+
+/* ───────────── §8.3 общий выключатель ───────────── */
+html.anim-off *,
+html.anim-off *::before,
+html.anim-off *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}
+html.anim-off #map g.smm-node.prism-node-appear,
+html.anim-off #map g.smm-node.prism-node-ghost,
+html.anim-off #map g.smm-node.prism-node-collapsing {
+  animation: none !important;
+  opacity: 1;
+  filter: none;
+}
+html.anim-off g.prism-ghost-group {
+  display: none !important;
+}
+
+/* ───────────── R5: prefers-reduced-motion ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  #map g.smm-node.prism-node-appear,
+  #map g.smm-node.prism-node-ghost,
+  #map g.smm-node.prism-node-collapsing,
+  #map .smm-line-container > path.prism-edge-appear,
+  #map .smm-line-container > path.prism-edge-collapse {
+    animation: none !important;
+    opacity: 1;
+    filter: none;
+    stroke-dasharray: none;
+  }
+  #map g.smm-node.prism-node-appear .smm-text-node-wrap,
+  #map g.smm-node.prism-node-appear .smm-richtext-node-wrap {
+    animation: none !important;
+  }
+  #map g.smm-node:hover { filter: none; }
+  g.prism-ghost-group { display: none !important; }
+}
+
+/* ───────────── 2.13: рамка у выбранной темы ─────────────
+   Правило 2.6 выше гасит hover-рамку у .active — у выбранной темы
+   прямоугольника нет. Два правила ниже закрывают то, что осталось от
+   той же рамки; оба обязаны стоять ЗДЕСЬ (после правила 2.6 и после
+   `.smm-node-highlight`), иначе проигрывают по порядку: ui.css грузится
+   раньше, и его правила до сюда не доходят.
+
+   1) Переход стрелками: у .smm-hover-node стоит transition opacity 180ms
+      (для плавной мыши). Без сброса прежняя тема гаснет плавно — рамка
+      ещё 180 мс висит на карте уже после того, как выбор ушёл дальше.
+      У выбранной темы transition снят: рамка включается/гаснет сразу.
+
+   2) Наведение мышью на ВЫБРАННУЮ тему: правило hover выше стоит раньше
+      `.smm-node-highlight .smm-hover-node` с той же специфичностью, и та
+      перебивала его (opacity 1, stroke-width 2 — золотая линия без
+      заливки, не гаснет). Ставим hover после неё — мышь показывает
+      обычную рамку 0.6 / 1 px и на выбранной теме.
+
+   Поиск (.smm-node-highlight) и рамка выбора не затронуты: активная
+   тема при поиске несёт оба класса, и подсветка «нашёл» остаётся. */
+#map g.smm-node.active .smm-hover-node {
+  transition: none;
+  /* Гасим резко, не давая транзишену уходящего следа. Это заодно
+     снимает ошибку: размер stroke у не-активной темы остаётся 1,
+     поэтому «просто opacity: 0» при включённом транзишене гаснет
+     180 мс и рамка 1 px ещё четверть кадра видна на прежней теме. */
+  stroke-width: 0;
+}
+#map g.smm-node:not(.smm-node-dragging):hover .smm-hover-node {
+  opacity: 0.6;
+  stroke-width: 1;
+}
+
+
+/* ───────────── 2.19 (№ 25, № 40): рамка выбранной темы и подсветка поиска ─────────────
+   2.6 гасил .smm-hover-node у .active (opacity 0 / stroke-width 0) — выделение
+   было видно только под курсором. Теперь у выбранной темы рамка есть всегда
+   (чуть мягче hover); поиск использует свой атрибут data-find и не зависит
+   от класса .active (его перебивало то же правило). Правила — в самом конце,
+   чтобы выигрывать по порядку у одинаковой специфичности. */
+#map g.smm-node.active:not(.smm-node-highlight):not([data-find="1"]) .smm-hover-node {
+  opacity: .45;
+  stroke-width: 2;
+  transition: none;
+}
+#map g.smm-node.active:not(.smm-node-highlight):not([data-find="1"]):hover .smm-hover-node {
+  opacity: .6;
+  stroke-width: 1;
+}
+#map g.smm-node[data-find="1"] .smm-hover-node,
+#map g.smm-node.smm-node-highlight .smm-hover-node {
+  opacity: 1 !important;
+  stroke-width: 2 !important;
+  transition: none;
+}
+
+/* ───────────── 2.34: плавный зум и переезд узлов ─────────────
+   Движок пишет transform АТРИБУТОМ: камера — на g.smm-container, позиция
+   узла — на g.smm-node. Замерено в Chrome: transition на transform плавно
+   интерполирует смену атрибута matrix(...) → matrix(...) (в отличие от
+   @keyframes, которые подменяют атрибут и роняют узел). Классы ставит
+   animations.js только на время операции и снимает таймером; на
+   pointerdown/touchstart/колесо-пан они снимаются сразу, чтобы пан и драг
+   не отставали от мыши. Клоны (g.prism-ghost-group) в селектор узлов не
+   попадают: они не прямые дети g.smm-node-container. */
+#map g.smm-container.prism-zoom-anim {
+  transition: transform 200ms cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+}
+#map.prism-nodes-moving g.smm-node-container > g.smm-node {
+  transition: transform 300ms cubic-bezier(.2, .8, .2, 1);
+}
+html.anim-off #map g.smm-container.prism-zoom-anim,
+html.anim-off #map.prism-nodes-moving g.smm-node-container > g.smm-node {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #map g.smm-container.prism-zoom-anim,
+  #map.prism-nodes-moving g.smm-node-container > g.smm-node {
+    transition: none !important;
+  }
+}

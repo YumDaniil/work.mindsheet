@@ -1,0 +1,362 @@
+/* MindSheet v1.3.2 — листы: левый рейл-панель (§4.4, §4.5, §6.4).
+   Свёрнутое состояние — полоса овалов над доком (#sheet-strip): её стили в
+   sheet-strip.css, здесь #rail только скрывается (html[data-rail="strip"]).
+   #rail — плавающая панель-стекло x=12, y=80, w=200, скругление 14.
+
+   Сам рейл «стеклянный» (фон --chrome-fill + blur), строки-карточки — плотные:
+   активная выделена фоном --panel и рамкой --line, hover — --panel-2.
+   Список прокручивается ВЕРТИКАЛЬНО (overflow-y:auto, тонкий скроллбар);
+   ключ к прокрутке — min-height:0 у .sheets-list и у его flex-родителя (§4.5 п.5). */
+
+:root {
+  --rail-radius: 14px;
+  --rail-pad: 6px;
+  --sheet-item-h: 34px;
+  --dur-sheet: 340ms;
+  --ease-sheet: cubic-bezier(.2, .8, .2, 1);
+  --ease-sheet-b: cubic-bezier(.34, 1.2, .4, 1);
+  --rail-slide: 280ms;
+  --blur: 14px;
+}
+
+/* ───────────── контейнер рейла ───────────── */
+.rail {
+  position: absolute;
+  left: var(--rail-m, 12px);
+  top: var(--rail-top, 80px);
+  bottom: var(--rail-bottom, 76px);
+  width: var(--rail-w, 200px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border-radius: var(--rail-radius);
+  background: var(--chrome-fill);
+  border: 1px solid var(--chrome-border);
+  box-shadow: var(--chrome-shadow);
+  -webkit-backdrop-filter: var(--chrome-blur, blur(14px) saturate(1.4));
+  backdrop-filter: var(--chrome-blur, blur(14px) saturate(1.4));
+  -webkit-user-select: none;
+  user-select: none;
+  animation: prism-rail-in 200ms var(--ease-sheet) both;
+  /* Объявлены ОДИН раз: left — уезд/выезд автоскрытия; opacity/transform —
+     уход в полосу овалов (is-leaving/is-entering, ПЛАН-v1.3.2 §3.6). */
+  transition:
+    left var(--rail-slide, 280ms) var(--ease-sheet),
+    opacity 140ms var(--ease-sheet),
+    transform 140ms var(--ease-sheet);
+}
+
+/* §3.3 п.5 — автоскрытие: только сдвиг влево (не display:none, иначе нет анимации) */
+.rail.is-hidden {
+  left: calc(var(--rail-m) * -1 - var(--rail-w) - 4px);   /* 12 → −204; 216 с полем */
+}
+
+/* ───────────── полоса овалов над доком (ПЛАН-v1.3.2) ─────────────
+   Перелёта «панель → круг в доке» больше нет: панель гаснет на месте
+   (is-leaving, 140 мс), возвращается из полосы — is-entering (200 мс).
+   Сама полоса — sheet-strip.css. */
+.rail.is-leaving {
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: opacity 140ms var(--ease-sheet), transform 140ms var(--ease-sheet);
+}
+.rail.is-entering {
+  animation: rail-enter 200ms var(--ease-sheet) both;
+}
+@keyframes rail-enter {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* pre-paint и режим полосы: панели на экране нет (§5). */
+html[data-rail="strip"] .rail { display: none; }
+/* Только прозрачность: fill-mode both на transform-анимации оставлял рейлу
+   постоянный translateX(-6px) — проверить нельзя, он двигал всю панель. */
+@keyframes prism-rail-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* §5.2 «Показывать рейл листов» выключено → html[data-rail="off"] */
+html[data-rail="off"] .rail { display: none; }
+
+/* шапка рейла: «ЛИСТЫ · 12» + кнопки 📎/… справа (§3.4) */
+.rail-head {
+  flex: 0 0 auto;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.rail-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-head b {
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: .6px;
+}
+
+/* кнопки шапки: скрепка и «…» — 24×24, SVG 18×18 (§3.4) */
+.rail-tools {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.rail-tool {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 160ms var(--ease-sheet), color 160ms var(--ease-sheet);
+}
+.rail-tool svg { width: 18px; height: 18px; display: block; }
+.rail-tool:hover { background: var(--panel-2); color: var(--ink); }
+.rail-tool[aria-pressed="true"] { color: var(--amber); background: var(--panel-2); }
+.rail-tool:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+/* закреплено: скрепка повёрнута — «воткнута» под углом */
+#rail-pin[aria-pressed="true"] svg { transform: rotate(-45deg); }
+
+/* список: главный прокручиваемый блок */
+.sheets-list {
+  flex: 1 1 auto;
+  min-height: 0;              /* БЕЗ него flex-ребёнок не сжимается (§4.5 п.5) */
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px var(--rail-pad) 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  overscroll-behavior: contain;
+}
+.sheets-list::-webkit-scrollbar { width: 8px; }
+.sheets-list::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.sheets-list::-webkit-scrollbar-thumb:hover { background: var(--panel-3); border: 2px solid transparent; background-clip: padding-box; }
+.sheets-list::-webkit-scrollbar-track { background: transparent; }
+
+/* ───────────── карточка листа ───────────── */
+.sheet-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  height: var(--sheet-item-h);
+  padding: 0 6px 0 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background var(--dur-hover, 160ms) var(--ease-sheet),
+    border-color var(--dur-hover, 160ms) var(--ease-sheet),
+    color var(--dur-hover, 160ms) var(--ease-sheet);
+}
+
+.sheet-item:hover {
+  background: var(--panel-2);
+  color: var(--ink);
+}
+.sheet-item:focus-visible {
+  box-shadow: 0 0 0 2px var(--amber);
+}
+
+.sheet-item.is-active {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--chrome-shadow);
+}
+/* маркер активного — янтарная полоска слева */
+.sheet-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 8px;
+  bottom: 8px;
+  width: 2.5px;
+  border-radius: 0 2px 2px 0;
+  background: var(--amber);
+}
+
+/* номер */
+.sheet-item .sheet-num {
+  flex: 0 0 auto;
+  width: 16px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-2);
+  opacity: .8;
+}
+.sheet-item.is-active .sheet-num { color: var(--amber); opacity: 1; }
+
+/* название */
+.sheet-item .sheet-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* × — только при hover / активном / фокусе */
+.sheet-item .sheet-close {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(.85);
+  transition:
+    opacity 140ms var(--ease-sheet),
+    background 140ms var(--ease-sheet),
+    color 140ms var(--ease-sheet),
+    transform 140ms var(--ease-sheet);
+}
+.sheet-item:hover .sheet-close,
+.sheet-item.is-active .sheet-close,
+.sheet-close:focus-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.sheet-close:hover { background: var(--error-a12); color: var(--error); }
+/* единственный лист удалить нельзя — крестик приглушён */
+.sheets-list[data-only-one="1"] .sheet-close { opacity: .22; transform: scale(1); }
+.sheets-list[data-only-one="1"] .sheet-close:hover { background: transparent; color: var(--ink-2); }
+
+/* поле переименования (двойной клик) */
+.sheet-rename {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  padding: 5px 8px;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+/* низ рейла: «+ Новый лист» — position:static (transform рейла после анимации
+   сделал бы его containing block для absolute-детей — раньше рейл «уезжал» на 6 px) */
+.rail-foot {
+  position: static;
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 4px var(--rail-pad) 6px;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--line-soft);
+}
+.rail-add {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 10px;
+  border: 1px dashed var(--chrome-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 12px/1 var(--font-body);
+  cursor: pointer;
+  transition:
+    background var(--dur-hover, 160ms) var(--ease-sheet),
+    border-color var(--dur-hover, 160ms) var(--ease-sheet),
+    color var(--dur-hover, 160ms) var(--ease-sheet);
+}
+.rail-add .rail-add-plus { font-size: 15px; line-height: 1; }
+.rail-add:hover {
+  background: var(--chrome-hover);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.rail-add:active { transform: scale(.98); }
+.rail-add:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ───────────── смена листа: fade + подъём 12 px ───────────── */
+.board-in {
+  animation: prism-board-in 340ms var(--ease-sheet) both;
+}
+
+/* ───────────── reduced-motion ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .rail {
+    animation: none !important;
+    --rail-slide: 0ms !important;
+    transition: opacity 80ms linear, left 0ms, width 0ms, top 0ms, height 0ms !important;
+  }
+  /* без анимации: панель уходит/появляется мгновенно */
+  .rail.is-leaving,
+  .rail.is-entering { animation: none !important; transition: none !important; }
+  .sheet-item,
+  .sheet-close,
+  .rail-add,
+  .sheet-rename {
+    transition: none !important;
+  }
+  .board-in { animation: none !important; }
+}

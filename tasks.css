@@ -1,0 +1,122 @@
+/* MindSheet v2.18 — задачи-галочки, прогресс по поддереву, focus mode.
+   Слой маркеров — как у заметок (notes.css): position: fixed поверх карты,
+   токены из ui.css (--panel, --ink-2, --amber, --on-amber, --line), обе темы. */
+
+/* ───────────── слой маркеров задач ───────────── */
+#prism-task-layer,
+.prism-task-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 6;                     /* выше карты, ниже дока и окон */
+  pointer-events: none;           /* сам слой карту не перехватывает */
+}
+
+.prism-task-mark {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--ink-2, #625c54);
+  border-radius: 4px;
+  background: var(--panel, #fff);
+  color: var(--on-amber, #141210);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .14);
+  transition: background-color .16s ease, border-color .16s ease,
+              box-shadow .16s ease, transform .16s cubic-bezier(.2, .8, .2, 1);
+}
+
+/* зона попадания мышью шире самого квадрата */
+.prism-task-mark::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+.prism-task-mark:hover {
+  border-color: var(--amber, #c8804a);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber, #c8804a) 22%, transparent);
+  transform: scale(1.08);
+}
+.prism-task-mark:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber, #c8804a) 42%, transparent);
+}
+
+.prism-task-mark.is-done {
+  background: var(--amber, #c8804a);
+  border-color: var(--amber, #c8804a);
+}
+
+.prism-task-mark.is-done::after {
+  content: '';
+  position: absolute;
+  left: 3.5px;
+  top: 1px;
+  width: 4px;
+  height: 7.5px;
+  border: solid var(--on-amber, #141210);
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(42deg);
+}
+
+/* выполненная задача — текст темы приглушён (форму/иконки не трогаем) */
+#map g.smm-node.prism-task-done foreignObject {
+  opacity: .72;
+  transition: opacity .18s ease;
+}
+
+/* ───────────── прогресс done/total у родителя ───────────── */
+.prism-task-progress {
+  position: fixed;
+  pointer-events: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #e2ddd4);
+  background: var(--panel-2, #f0ece6);
+  color: var(--ink, #2a2723);
+  font: 600 10.5px/1.35 var(--font-body, -apple-system, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+.prism-task-progress.is-all {
+  color: var(--ink, #2a2723);
+  border-color: color-mix(in srgb, var(--teal, #5f8f88) 55%, transparent);
+  background: color-mix(in srgb, var(--teal, #5f8f88) 14%, var(--panel, #fff));
+}
+
+/* ───────────── focus mode (ПЛАН-v2.18 §5) ─────────────
+   Всё, что не входит в активную ветку, гаснет: opacity .18 + saturate .4. */
+#map g.smm-node.prism-dim {
+  opacity: .18;
+  filter: saturate(.4);
+  transition: opacity .2s ease;
+}
+/* 2.19 (№ 62): в светлой теме .18 давало 1.45 при пороге 1.5.
+   .28 → 1.84; .30 → 1.92. */
+html:not([data-theme="dark"]) #map g.smm-node.prism-dim {
+  opacity: .28;
+}
+
+/* кнопка «Фокус» в доке — включённое состояние */
+#btn-focus-dock.is-active {
+  background: var(--amber, #c8804a);
+  color: var(--on-amber, #141210);
+}
+#btn-focus-dock.is-active:hover {
+  background: var(--amber-ink, #b06f3c);
+  color: var(--on-amber, #141210);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-task-mark,
+  #map g.smm-node.prism-task-done foreignObject,
+  #map g.smm-node.prism-dim { transition: none !important; }
+  .prism-task-mark:hover { transform: none; }
+}

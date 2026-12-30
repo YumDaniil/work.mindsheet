@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- §4.6: оба режима; тема ставится JS на <html data-theme> -->
+  <meta name="color-scheme" content="light dark">
+  <title>MindSheet</title>
+  <!-- 2.32: значок вкладки - знак MindSheet, как на сайте (site/favicon.svg) -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Pre-paint: тема из localStorage ДО первой отрисовки (нет белой вспышки, §7.6 R5).
+       Источник — объект 'mindsheet.settings' (ключ окна настроек, §5.3);
+       старый ключ части 1 'mindsheet.theme' читается как совместимость. -->
+  <script>
+    (function () {
+      var mode = 'system'
+      try {
+        var s = JSON.parse(localStorage.getItem('mindsheet.settings') || 'null')
+        if (s && (s.theme === 'light' || s.theme === 'dark' || s.theme === 'system')) {
+          mode = s.theme
+        } else {
+          var raw = localStorage.getItem('mindsheet.theme')
+          if (raw) {
+            var legacy = JSON.parse(raw)
+            if (legacy === 'light' || legacy === 'dark' || legacy === 'system') mode = legacy
+          }
+        }
+        // рейл/статистика из настроек — до первой отрисовки (CSS: html[data-rail])
+        var ui = s && s.ui
+        if (ui && ui.showRail === false) document.documentElement.dataset.rail = 'off'
+        if (ui && ui.showStats === false) document.documentElement.dataset.stats = 'off'
+        // ПЛАН-v2.8 §8.3: «Анимации» выключены → класс anim-off сразу, до первой
+        // отрисовки (иначе на загрузке мелькнёт анимация, которую пользователь отключил)
+        if (ui && ui.animations === false) document.documentElement.classList.add('anim-off')
+        // Панель листов (ПЛАН-v1.4.3 §3.6): режим полосы — ставим до первой
+        // отрисовки, чтобы не мигнуть панелью (CSS: html[data-rail="strip"] .rail
+        // { display:none }; полоса ждёт .rail-ready — пустого желоба нет).
+        // 1.4.2: ПО УМОЛЧАНИЮ — полоса (panel:'strip'). Панель только если
+        // пользователь сам переключил на неё (panel:'open' в ключе).
+        // Старый ключ v1.3 писал panel:'collapsed' — читается как 'strip'.
+        var rail = JSON.parse(localStorage.getItem('mindsheet.rail') || 'null')
+        var railIsStrip = !rail || rail.panel === 'strip' || rail.panel === 'collapsed'
+        if (railIsStrip && (!ui || ui.showRail !== false)) {
+          document.documentElement.dataset.rail = 'strip'
+        }
+      } catch (_) { mode = 'system' }
+      if (mode !== 'light' && mode !== 'dark') mode = 'system'
+      var mq = window.matchMedia('(prefers-color-scheme: dark)')
+      var resolved = mode === 'system' ? (mq.matches ? 'dark' : 'light') : mode
+      var html = document.documentElement
+      /* 2.31: на Windows/Linux нет «светофоров» — шапка и полоса листов
+         начинаются от края окна (ui.css, sheet-strip.js читают data-os). */
+      try {
+        if (window.prismShell && window.prismShell.platform && window.prismShell.platform !== 'darwin') {
+          html.dataset.os = window.prismShell.platform
+        }
+      } catch (_) {}
+      html.dataset.theme = resolved
+      html.dataset.themeMode = mode
+      html.style.colorScheme = resolved
+    })()
+  </script>
+
+  <!-- Стили движка simple-mind-map (MIT). Движок и сам дописывает CSS
+       в <head> при старте — файл оставлен для устойчивости к его изменениям. -->
+  <link rel="stylesheet" href="vendor/simpleMindMap.iife.min.css">
+
+  <!-- Оболочка MindSheet: токены темы, плавающий хром, анимации, Reset <p> -->
+  <link rel="stylesheet" href="ui.css">
+
+  <!-- ПЛАН-v2.8: анимации тем и ветвей — ПОСЛЕ ui.css: перекрывает её
+       «прорисовку на каждой перерисовке» (§4.2, §5.3, §6.1, §7, §8.3) -->
+  <link rel="stylesheet" href="animations.css">
+
+  <!-- Листы: левый рейл-панель (§4.4, §4.5, §6.4) -->
+  <link rel="stylesheet" href="sheets.css">
+
+  <!-- Форматы: меню «Экспорт» у кнопки ↥ и импорт (.mindsheet / OPML / .xmind / PNG / PDF).
+       ВАЖНО: идёт ПЕРЕД sheet-strip.css — .strip-menu переопределяет его на fixed. -->
+  <link rel="stylesheet" href="format-ui.css">
+
+  <!-- Полоса овалов над доком — свёрнутое состояние панели листов (ПЛАН-v1.4.3 §3) -->
+  <link rel="stylesheet" href="sheet-strip.css">
+
+  <!-- Окно настроек на ⌘, (§5) -->
+  <link rel="stylesheet" href="settings.css">
+
+  <!-- 1.9 (§7): вкладка «Формат» — после settings.css, свои .fmt-* -->
+  <link rel="stylesheet" href="format-settings.css">
+
+  <!-- Поиск по узлам (⌘K): карточка под ⌕ в шапке (§3.2, §5) -->
+  <link rel="stylesheet" href="search.css">
+
+  <!-- 1.9 (§4): экран обзора карт — стартовый. После ui.css: берёт его токены -->
+  <link rel="stylesheet" href="browser.css">
+
+  <!-- 2.5: заметка к теме — маркер, подсказка, панель редактирования -->
+  <link rel="stylesheet" href="notes.css">
+
+  <!-- 2.8: большой просмотр картинки темы (слой поверх окна) -->
+  <link rel="stylesheet" href="viewer.css">
+
+  <!-- 2.17: панель действий темы (теги, иконки, ссылка, связь, обобщение) -->
+  <link rel="stylesheet" href="extras.css">
+
+  <!-- 2.18: маркеры задач, прогресс, focus mode; кнопки шаблонов в обзоре -->
+  <link rel="stylesheet" href="tasks.css">
+
+  <!-- 2.21: вид списком (outline) -->
+  <link rel="stylesheet" href="outline.css">
+
+  <!-- 2.22: диаграмма Ганта (P1) -->
+  <link rel="stylesheet" href="gantt.css">
+
+  <!-- 2.22: история версий, ИИ, Pitch-слайды (P2, A1, V1) -->
+  <link rel="stylesheet" href="product.css">
+
+  <!-- 2.23 (L2): «Матрица» — вид-таблица ветвей -->
+  <link rel="stylesheet" href="matrix.css">
+
+  <!-- 2.23 (P1): печать — ПОСЛЕДНИМ: @media print прячет весь хром.
+       Один #print-layer остаётся (заголовок + снимок карты). -->
+  <link rel="stylesheet" href="print.css">
+
+  <!-- 2.24 (A): панель чата с ИИ — после всего хрома, свои токены ui.css -->
+  <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+
+  <!-- 2.32: прелоадер, как на сайте: знак рисуется, полоса заполняется -->
+  <div id="ms-pl" aria-hidden="true">
+    <div class="pl-inner">
+      <svg class="pl-mark" viewBox="0 0 64 64" fill="none">
+        <rect x="10" y="10" width="44" height="44" rx="13" stroke="currentColor" stroke-width="3.4"/>
+        <path d="M20 32h12c7 0 7-10 16-10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M20 32c8 0 10 10 20 10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="20" cy="32" r="4" fill="currentColor"/>
+      </svg>
+      <div class="pl-name">MindSheet</div>
+      <div class="pl-bar"><i></i></div>
+    </div>
+  </div>
+  <!-- ═════════ 1.9: ЭКРАН ОБЗОРА (§4) — виден первым ═════════
+       Наполняет browser.js: сайдбар (Все карты · Недавние · Корзина), шапка,
+       сетка карточек с миниатюрами. Редактор ниже скрыт до #/map/<id>. -->
+  <div id="browser" class="browser">
+    <!-- 1.9 (§4.1): каркас раздела/обзора. Кнопки окна macOS стоят по x=16/y=22 —
+         слева оставлен отступ под «светофоры» у каждого заголовка. -->
+    <aside class="br-sidebar">
+      <div class="br-top"><span class="br-top-dot"></span><!-- заполняет browser.js --></div>
+      <nav class="br-nav" id="br-nav" aria-label="Разделы карт"></nav>
+      <div class="br-side-foot">
+        <button id="br-folder" class="br-folder" type="button">Новая папка</button>
+      </div>
+    </aside>
+    <main class="br-main">
+      <header class="br-head">
+        <div class="br-head-titles">
+          <h1 id="br-title">Все карты</h1>
+          <p id="br-sub"></p>
+        </div>
+        <div class="br-tools">
+          <button id="br-trash-clear" class="br-text-btn" type="button" hidden>Очистить корзину</button>
+          <button id="br-new" class="br-tool-btn" type="button" title="Новая карта" aria-label="Новая карта">✎</button>
+          <button id="br-view" class="br-tool-btn" type="button" title="Показать списком" aria-label="Показать списком">▦</button>
+          <input id="br-search" class="br-search" type="search" placeholder="Поиск"
+                 autocomplete="off" spellcheck="false" aria-label="Поиск по картам">
+        </div>
+      </header>
+      <div id="br-grid" class="br-grid"></div>
+    </main>
+  </div>
+
+  <!-- ═════════ РЕДАКТОР (прежний интерфейс) — по умолчанию скрыт ═════════
+       Показывается router.js при переходе на #/map/<id>; ui.js поднимается
+       при первом входе в карту. -->
+  <div id="editor" hidden>
+  <div class="app">
+
+    <!-- ───────── Верх: плавающая строка без фона (§4.1, §4.2) ─────────
+         Слева 80 px — место «светофоров» macOS (§3.2).
+         Переключателя темы справа сверху больше НЕТ: он в настройках (⌘,). -->
+    <header class="topbar">
+      <!-- 1.9 (§7.4): возврат в обзор. Стоит на месте убранной капсулы (x=80),
+           название карты сдвигается правее (ui.css: .topbar .map-title) -->
+      <button id="btn-home" class="home-btn" type="button"
+              title="Все карты (⇧⌘H)" aria-label="Все карты">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.5 7.5l-5 4.5 5 4.5"></path>
+          <path d="M9 4.5h5v15H9"></path>
+        </svg>
+      </button>
+
+      <!-- Название карты: редактируется кликом; стоит на месте убранной капсулы (x=80, §3.1) -->
+      <div id="map-title" class="map-title" role="textbox" tabindex="0"
+           aria-label="Название карты">MindSheet</div>
+
+      <div class="topbar-spacer"></div>
+    </header>
+
+    <!-- ───────── Сцена: полотно от y=0 до низа окна ───────── -->
+    <main class="stage">
+      <!-- Контейнер карты: движок создаёт внутри свой SVG -->
+      <div id="map"></div>
+
+      <!-- Левый рейл листов (§4.4, §6.4): шапка · прокручиваемый список · «+»
+           Карточки листов рисует sheets.js; «+» подключается один раз.
+           Шапка: #rail-title (сюда пишет _renderHead, R6) + кнопки 📎/… (§3.4). -->
+      <nav id="rail" class="rail" aria-label="Листы">
+        <div class="rail-head" id="rail-head">
+          <div class="rail-head-text" id="rail-title">Листы · 0</div>
+          <div class="rail-tools">
+            <!-- скрепка: душка канцелярской скрепки; закреплено → янтарная -->
+            <button id="rail-pin" class="rail-tool" type="button" aria-pressed="false"
+                    title="Закрепить панель" aria-label="Закрепить панель">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16.5 7.5l-7.8 7.8a3.2 3.2 0 0 0 4.5 4.5l7.1-7.1a5.1 5.1 0 0 0-7.2-7.2L5.6 12.9a7 7 0 0 0 9.9 9.9"/>
+              </svg>
+            </button>
+            <!-- «…» — свернуть панель в полосу овалов над доком (ПЛАН-v1.4.3 §4.3) -->
+            <button id="rail-collapse" class="rail-tool" type="button"
+                    title="Свернуть в полосу над доком" aria-label="Свернуть в полосу над доком">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                   stroke-linecap="round" aria-hidden="true">
+                <circle cx="5.5" cy="12" r="1.35"></circle>
+                <circle cx="12" cy="12" r="1.35"></circle>
+                <circle cx="18.5" cy="12" r="1.35"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="sheets-list" class="sheets-list" role="tablist" aria-label="Листы"></div>
+        <div class="rail-foot">
+          <button id="btn-add-sheet" class="rail-add" type="button" title="Новый лист">
+            <span class="rail-add-plus" aria-hidden="true">+</span>
+            <span>Новый лист</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Полоса овалов над доком (ПЛАН-v1.4.3 §3): свёрнутое состояние панели
+           листов. Наполняется sheet-strip.js из sheets.sheets; видна только при
+           html[data-rail="strip"] и после .rail-ready (на первом кадре — нет). -->
+      <div id="sheet-strip" class="sheet-strip" role="tablist" aria-label="Листы — полоса над доком" hidden></div>
+
+      <!-- Скрытые счётчики: значения уходят в title капсулы дока (§4.7 п.1) -->
+      <div id="stat-sink" hidden>
+        <span id="stat-nodes">0</span>
+        <span id="stat-lines">0</span>
+        <span id="stat-sheet">1/3</span>
+        <span id="stat-plugins">—</span>
+      </div>
+    </main>
+
+    <!-- ───────── Низ: док без фона, капсулы h56 / круги 56 (§4.7, §8) ───────── -->
+    <footer id="dock" class="dock" role="toolbar" aria-label="Инструменты">
+      <div class="dock-group">
+        <div class="dock-capsule" id="dock-zoom" role="group" aria-label="Масштаб">
+          <button id="btn-zoom-reset" class="dock-btn is-mono" type="button" title="Масштаб 100%">100%</button>
+          <button id="btn-zoom-fit" class="dock-btn" type="button" title="Вписать карту" aria-label="Вписать карту" data-glyph="⌄"></button>
+          <button id="btn-zoom-out" class="dock-btn" type="button" title="Уменьшить" aria-label="Уменьшить" data-glyph="−"></button>
+          <button id="btn-zoom-in" class="dock-btn" type="button" title="Увеличить" aria-label="Увеличить" data-glyph="+"></button>
+        </div>
+      </div>
+
+      <div class="dock-group">
+        <button id="btn-undo" class="dock-circle" type="button" title="Отменить (⌘Z)">⟲</button>
+        <button id="btn-redo" class="dock-circle" type="button" title="Повторить (⇧⌘Z)">⟳</button>
+      </div>
+
+      <div class="dock-spacer"></div>
+
+      <!-- 2.19: статистика в доке (тумблер «Статистика в доке» в настройках);
+           html[data-stats="off"] прячет эту капсулу. -->
+      <div class="dock-capsule dock-stat" id="dock-stat" title="Статистика">
+        <span id="dock-stat-text">—</span>
+      </div>
+
+      <div class="dock-group">
+        <button id="btn-search-dock" class="dock-circle" type="button" title="Поиск (⌘K)">⌕</button>
+        <button id="btn-focus-dock" class="dock-circle" type="button"
+                title="Фокус на ветке (⌘⇧F)" aria-label="Фокус на ветке" aria-pressed="false">◎</button>
+        <!-- 2.22 (A1): ИИ — карта из текста / суммаризация ветки -->
+        <button id="btn-ai-dock" class="dock-circle" type="button" title="ИИ" aria-label="ИИ">ИИ</button>
+      </div>
+      <!-- 2.21: вид списком (N1) и презентация (N2) -->
+      <!-- 2.22: диаграмма Ганта (P1) и Pitch-слайды по ветвям (V1) -->
+      <div class="dock-group">
+        <div class="dock-capsule dock-view-capsule" role="group" aria-label="Вид">
+          <button id="btn-outline-dock" class="dock-btn dock-view-btn" type="button"
+                  title="Вид списком" aria-label="Вид списком" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" aria-hidden="true">
+              <path d="M9 6.5h11M9 12h11M9 17.5h11"></path>
+              <circle cx="5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"></circle>
+              <circle cx="5" cy="17.5" r="1" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </button>
+          <button id="btn-gantt-dock" class="dock-btn dock-view-btn" type="button"
+                  title="Диаграмма Ганта" aria-label="Диаграмма Ганта" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7.5h9M7 12h10M10 16.5h10"></path>
+            </svg>
+          </button>
+          <button id="btn-present-dock" class="dock-btn dock-view-btn" type="button"
+                  title="Презентация" aria-label="Презентация" aria-pressed="false">▶</button>
+          <button id="btn-pitch-dock" class="dock-btn dock-view-btn" type="button"
+                  title="Слайды по ветвям (Pitch)" aria-label="Слайды" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="6.5" width="13" height="9.5" rx="1.5"></rect>
+              <path d="M7.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v8.5"></path>
+            </svg>
+          </button>
+          <!-- 2.23 (L2): «Матрица» — вид-таблица: ветви по столбцам -->
+          <button id="btn-matrix-dock" class="dock-btn dock-view-btn" type="button"
+                  title="Матрица: ветви по столбцам" aria-label="Матрица" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="2"></rect>
+              <path d="M9.2 4.5v15M14.8 4.5v15M3.5 11.5h17"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="dock-divider" aria-hidden="true"></div>
+      <div class="dock-group">
+        <!-- Экспорт: меню форматов (format-ui.js) открывается ВВЕРХ -->
+        <button id="btn-export" class="dock-circle" type="button" title="Экспорт (⇧⌘E)"
+                aria-haspopup="menu" aria-expanded="false">↥</button>
+        <div class="dock-capsule dock-info" id="dock-info" title="Статистика">
+          <button id="btn-settings" class="dock-btn" type="button" title="Настройки (⌘,)" aria-label="Настройки" data-glyph="⚙"></button>
+          <button id="btn-add-sheet-dock" class="dock-btn" type="button" title="Новый лист" aria-label="Новый лист" data-glyph="+"></button>
+        </div>
+        <!-- 2.23 (R8): на узком окне (≤900) ⚙ и + уходят сюда; на широком — скрыт -->
+        <button id="btn-more-dock" class="dock-circle" type="button"
+                title="Ещё" aria-label="Ещё" aria-haspopup="menu"
+                aria-expanded="false">⋯</button>
+      </div>
+
+      <!-- Меню экспорта: внутри дока, якорь — ближайший позиционированный
+           предок; открывается вверх от полосы дока. -->
+      <div id="export-menu" class="export-menu" role="menu" hidden></div>
+      <!-- 2.23 (R8): меню «⋯» — те же действия, что у скрытых ⚙ и + -->
+      <div id="dock-more-menu" class="export-menu dock-more-menu" role="menu" hidden></div>
+    </footer>
+
+    <!-- ───────── 2.24 (A): чат с ИИ — оверлей справа ─────────
+         Координаты рейла листов, зеркально: right 12 · top 80 · bottom 76,
+         ширина 360 (320 на узком окне). Карту не сжимаем: движок не получает
+         resize и камера не прыгает. Кнопка «ИИ» в доке открывает эту панель;
+         старый #ai-dialog доступен из меню «⋯» и из пустого чата. -->
+    <section id="ai-chat" class="chat" role="complementary" aria-label="Чат с ИИ" hidden>
+      <header class="chat-head">
+        <span class="chat-title">Чат с ИИ</span>
+        <!-- 2.30: список локальных чатов (под шапкой, см. #chat-list-pop) -->
+        <button id="chat-chats-btn" class="chat-text-btn chat-chats-btn" type="button"
+                title="Список чатов" aria-haspopup="dialog" aria-expanded="false"
+                aria-controls="chat-list-pop">Чаты</button>
+        <span class="chat-head-spacer"></span>
+        <button id="chat-clear" class="chat-text-btn" type="button" title="Очистить чат" hidden>Очистить</button>
+        <button id="chat-menu-btn" class="chat-icon" type="button"
+                title="Ещё" aria-label="Ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
+        <button id="chat-close" class="chat-icon" type="button"
+                title="Закрыть (Esc)" aria-label="Закрыть чат">✕</button>
+        <div id="chat-menu" class="chat-menu" role="menu" hidden>
+          <button class="chat-menu-item" data-act="map" role="menuitem" type="button">Карта из текста…</button>
+          <button class="chat-menu-item" data-act="sum" role="menuitem" type="button">Суммаризировать ветку…</button>
+          <button class="chat-menu-item" data-act="settings" role="menuitem" type="button">Настройки → ИИ…</button>
+        </div>
+      </header>
+      <!-- 2.30: список чатов — прямой ребёнок #ai-chat, под шапкой (top:40px) -->
+      <div id="chat-list-pop" class="chat-list-pop" role="dialog" aria-label="Чаты" hidden>
+        <div class="chat-pop-head chat-list-head">
+          <span class="chat-pop-title">Чаты</span>
+          <button id="chat-new-btn" class="chat-text-btn" type="button">+ Новый чат</button>
+        </div>
+        <div id="chat-list-note" class="chat-pop-note" aria-live="polite"></div>
+        <div id="chat-list" class="chat-list" role="listbox" aria-label="Чаты"></div>
+      </div>
+      <!-- 2.27 (§5.1): поповер — прямой ребёнок #ai-chat, не внутри шапки:
+           проценты max-height считаются от панели, а не от 40-пиксельной шапки -->
+      <div id="chat-model-pop" class="chat-model-pop" role="dialog"
+           aria-label="Модель и уровень размышления" hidden>
+        <div class="chat-pop-head">
+          <span class="chat-pop-title">Модель</span>
+          <button id="chat-models-fetch" class="chat-text-btn" type="button">Получить список</button>
+        </div>
+        <div id="chat-models-note" class="chat-pop-note" aria-live="polite"></div>
+        <div id="chat-model-list" class="chat-model-list" role="listbox" aria-label="Модели"></div>
+        <div class="chat-pop-sep"></div>
+        <div class="chat-pop-title">Уровень размышления</div>
+        <div id="chat-effort" class="chat-effort" role="radiogroup" aria-label="Уровень размышления">
+          <button type="button" class="chat-eff" role="radio" aria-checked="true" data-effort="none">Off</button>
+          <button type="button" class="chat-eff" role="radio" aria-checked="false" data-effort="low">Low</button>
+          <button type="button" class="chat-eff" role="radio" aria-checked="false" data-effort="medium">Med</button>
+          <button type="button" class="chat-eff" role="radio" aria-checked="false" data-effort="high">High</button>
+          <button type="button" class="chat-eff" role="radio" aria-checked="false" data-effort="xhigh">XHigh</button>
+          <button type="button" class="chat-eff" role="radio" aria-checked="false" data-effort="max">Max</button>
+        </div>
+        <p id="chat-eff-warn" class="chat-pop-warn" hidden></p>
+        <p class="chat-pop-hint">Уходит как reasoning_effort. Off → none; High/XHigh/Max — если модель их поддерживает.</p>
+      </div>
+      <div id="chat-ctx" class="chat-ctx" title="Что видит ИИ сейчас">—</div>
+      <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+      <button id="chat-scroll-down" class="chat-scroll-down" type="button"
+              title="Вниз" aria-label="Прокрутить вниз" hidden>↓</button>
+      <footer class="chat-foot">
+        <textarea id="chat-input" class="chat-input" rows="1" spellcheck="false"
+                  placeholder="Спросите или попросите изменить карту…"></textarea>
+        <div class="chat-actions">
+          <!-- 2.28: плашка «модель · уровень» перенесена вниз, слева от отправки -->
+          <button id="chat-model-btn" class="chat-model-chip" type="button"
+                  aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-model-pop"
+                  title="Модель и уровень размышления">
+            <span id="chat-model-name" class="chat-model-name">gpt-4o-mini</span>
+            <span id="chat-model-eff" class="chat-model-eff">Off</span>
+            <span class="chat-model-caret" aria-hidden="true">⌄</span>
+          </button>
+          <span id="chat-status" class="chat-status" aria-live="polite"></span>
+          <button id="chat-stop" class="chat-btn chat-btn-stop" type="button" hidden>Стоп</button>
+          <button id="chat-send" class="chat-btn chat-btn-send" type="button"
+                  title="Отправить (↵)" aria-label="Отправить">↑</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ───────── Поиск по узлам (⌘K, §3.2, §5): карточка под ⌕ в шапке ─────────
+         Поле ввода сверху, список результатов ниже; всё — внутри окна. -->
+    <section id="search-pop" class="search-pop" role="dialog" aria-label="Поиск по узлам" hidden>
+      <div class="search-field">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>
+        </svg>
+        <input id="search-input" type="search" class="search-input" placeholder="Найти узел…"
+               autocomplete="off" spellcheck="false" aria-controls="search-results">
+        <span id="search-count" class="search-count" aria-live="polite"></span>
+        <button id="search-close" class="search-x" type="button" title="Закрыть (Esc)" aria-label="Закрыть поиск">✕</button>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Результаты"></div>
+      <div class="search-foot">
+        <span>↑↓ выбрать · Enter перейти · Esc закрыть</span>
+      </div>
+    </section>
+
+    <!-- Скрытый input для чтения выбранного файла (импорт из настроек) -->
+    <input id="file-input" class="file-input" type="file"
+           accept=".mindsheet,.xnote,.json,.opml,.xmind,.zip,.md,.markdown,.mdown,.docx" aria-hidden="true" tabindex="-1">
+
+    <!-- ───────── Окно настроек на ⌘, (§5): модальный слой ВНУТРИ окна ─────────
+         Не отдельное окно macOS. hidden по умолчанию; наполняется settings.js. -->
+    <section id="settings" class="settings" role="dialog" aria-modal="true"
+             aria-labelledby="settings-title" hidden>
+      <div class="settings-scrim" data-close="1"></div>
+      <div class="settings-card">
+        <header class="settings-head">
+          <h1 id="settings-title" class="settings-title">Настройки</h1>
+          <div class="settings-head-spacer"></div>
+          <button id="settings-close" class="settings-close" type="button"
+                  title="Закрыть (Esc)" aria-label="Закрыть настройки">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
+          </button>
+        </header>
+        <div class="settings-body">
+          <nav class="settings-tabs" role="tablist" aria-label="Разделы настроек"></nav>
+          <div class="settings-pane" role="tabpanel" aria-live="polite"></div>
+        </div>
+        <footer class="settings-foot"></footer>
+      </div>
+    </section>
+
+    <!-- 2.17: панель действий активной темы (extras.js). Показывается у выбранной
+         темы; при отсутствии выбора скрыта. Поповер — под панелью. -->
+    <div id="prism-node-bar" class="px-bar" role="toolbar" aria-label="Действия темы" hidden>
+      <button type="button" class="px-bar-btn" data-act="tag" title="Теги" aria-label="Теги">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 13l-7 7-9-9V4h7l9 9z"></path>
+          <circle cx="7.6" cy="7.6" r="1.3"></circle>
+        </svg>
+      </button>
+      <button type="button" class="px-bar-btn" data-act="icon" title="Иконка" aria-label="Иконка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"></path>
+        </svg>
+      </button>
+      <button type="button" class="px-bar-btn" data-act="link" title="Ссылка" aria-label="Ссылка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.2 13.8a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.3 1.3"></path>
+          <path d="M13.8 10.2a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.3-1.3"></path>
+        </svg>
+      </button>
+      <button type="button" class="px-bar-btn" data-act="line" title="Связь с темой" aria-label="Связь с темой">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 17c4.5-9 9.5-9 14 0"></path>
+          <circle cx="5" cy="17" r="1.8"></circle>
+          <circle cx="19" cy="17" r="1.8"></circle>
+        </svg>
+      </button>
+      <button type="button" class="px-bar-btn" data-act="gen" title="Обобщение" aria-label="Обобщение">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4c-2 0-3 1.2-3 3.2V10c0 1.8-.7 2.8-2 3 1.3.2 2 1.2 2 3v2.8c0 2 1 3.2 3 3.2"></path>
+        </svg>
+      </button>
+      <!-- 2.18: задача-галочка, формула LaTeX, вложение-ссылка -->
+      <button type="button" class="px-bar-btn" data-act="task" title="Задача" aria-label="Задача" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="3.2"></rect>
+          <path d="M8 12.2l2.6 2.6L16.2 9"></path>
+        </svg>
+      </button>
+      <button type="button" class="px-bar-btn" data-act="formula" title="Формула LaTeX" aria-label="Формула LaTeX">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17.5 5H7l4.8 7L7 19h10.5"></path>
+        </svg>
+      </button>
+      <button type="button" class="px-bar-btn" data-act="attachment" title="Вложение" aria-label="Вложение">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16.5 7.5l-7.8 7.8a3.2 3.2 0 0 0 4.5 4.5l7.1-7.1a5.1 5.1 0 0 0-7.2-7.2L5.6 12.9a7 7 0 0 0 9.9 9.9"></path>
+        </svg>
+      </button>
+      <!-- 2.22 (M1): аудиозаметка — запись с микрофона в поповере -->
+      <button type="button" class="px-bar-btn" data-act="audio" title="Аудиозаметка" aria-label="Аудиозаметка" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="3.5" width="6" height="11" rx="3"></rect>
+          <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"></path>
+          <path d="M12 18v2.5M8.5 20.5h7"></path>
+        </svg>
+      </button>
+      <!-- 2.20 (O-2): заметка темы — открывает редактор заметки (notes.js) -->
+      <button type="button" class="px-bar-btn" data-act="note" title="Заметка" aria-label="Заметка" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.5h14v9l-5 5H5z"></path>
+          <path d="M14.5 18.5v-4.5h4.5"></path>
+          <path d="M8.5 8.5h7"></path>
+          <path d="M8.5 12h4"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="prism-extras-pop" class="px-pop" role="dialog" aria-label="Свойства темы" hidden></div>
+
+    <!-- 2.19 (№ 69): мини-карта (тумблер «Мини-карта» в настройках).
+         Рисуется нами в SVG; показывается только при включённом плагине. -->
+    <div id="mini-map" class="mini-map" hidden aria-hidden="true"></div>
+
+    <!-- 2.21 (N1): вид списком — та же карта иерархическим списком -->
+    <section id="outline-view" class="outline-view" role="dialog" aria-label="Вид списком" hidden>
+      <header class="outline-head">
+        <span class="outline-title">Список тем</span>
+        <span id="outline-count" class="outline-count"></span>
+        <span class="outline-head-spacer"></span>
+        <button id="outline-close" class="outline-close" type="button"
+                title="Закрыть (Esc)" aria-label="Закрыть вид списком">✕</button>
+      </header>
+      <div id="outline-tree" class="outline-tree" role="tree" aria-label="Темы карты"></div>
+      <div class="outline-foot">Двойной клик — изменить текст · клик — перейти к теме · Esc — закрыть</div>
+    </section>
+
+    <!-- 2.21 (N2): подсказка презентации -->
+    <div id="present-hint" class="present-hint" role="status" aria-live="polite" hidden>← → — шаги · Esc — выход</div>
+
+    <!-- 2.22 (P1): диаграмма Ганта — задачи листа с датами (gantt.js) -->
+    <section id="gantt-view" class="gantt-view" role="dialog" aria-label="Диаграмма Ганта" hidden>
+      <header class="gantt-head">
+        <span class="gantt-title">Диаграмма Ганта</span>
+        <span id="gantt-count" class="gantt-count"></span>
+        <span class="gantt-head-spacer"></span>
+        <button id="gantt-close" class="gantt-close" type="button"
+                title="Закрыть (Esc)" aria-label="Закрыть диаграмму Ганта">✕</button>
+      </header>
+      <div id="gantt-body" class="gantt-body" role="table" aria-label="Задачи с датами"></div>
+      <div class="gantt-foot">Клик по названию — перейти к теме · даты меняются сразу · Esc — закрыть</div>
+    </section>
+
+    <!-- 2.23 (L2): «Матрица» — вид-таблица: колонки = ветви 1-го уровня,
+         строки = их дети (matrix.js). Данные карты не меняются. -->
+    <section id="matrix-view" class="matrix-view" role="dialog" aria-label="Матрица ветвей" hidden>
+      <header class="mx-head">
+        <span class="mx-title">Матрица</span>
+        <span class="mx-sub">ветви по столбцам</span>
+        <span id="matrix-count" class="mx-count"></span>
+        <span class="mx-head-spacer"></span>
+        <button id="matrix-close" class="mx-close" type="button"
+                title="Закрыть (Esc)" aria-label="Закрыть матрицу">✕</button>
+      </header>
+      <div id="matrix-body" class="matrix-body" role="table" aria-label="Ветви и их темы"></div>
+      <div class="mx-foot">Клик по ветви или теме — перейти к ней на карте · Esc — закрыть</div>
+    </section>
+
+    <!-- 2.22 (V1): подсказка Pitch-слайдов -->
+    <div id="pitch-hint" class="present-hint" role="status" aria-live="polite" hidden>Слайд 1/1 · ← → · Esc</div>
+
+    <!-- 2.23 (V1): подпись слайда Pitch — что за слайд (титул/ветвь) -->
+    <div id="pitch-caption" class="pitch-caption" role="status" aria-live="polite" hidden>
+      <div class="pitch-caption-kicker">Слайд 1 / 1</div>
+      <div class="pitch-caption-title"></div>
+      <div class="pitch-caption-sub"></div>
+    </div>
+
+  </div>
+  </div><!-- /#editor -->
+
+  <!-- 2.22 (P2): история версий карты — список снапшотов (history.js) -->
+  <div id="history-dialog" class="ms-modal" role="dialog" aria-modal="true"
+       aria-label="История версий" hidden>
+    <div class="ms-modal-scrim" data-close="1"></div>
+    <div class="ms-modal-card">
+      <header class="ms-modal-head">
+        <h2 class="ms-modal-title">История версий</h2>
+        <span id="history-count" class="gantt-count"></span>
+        <span class="ms-modal-spacer"></span>
+        <button id="history-close" class="ms-modal-close" type="button"
+                title="Закрыть (Esc)" aria-label="Закрыть историю версий">✕</button>
+      </header>
+      <div id="history-map-name" class="ms-modal-sub"></div>
+      <div id="history-list" class="ms-modal-body"></div>
+      <footer class="ms-modal-foot">
+        <button id="history-save-now" class="ms-btn ms-btn-primary" type="button">Сохранить версию сейчас</button>
+        <span class="ms-modal-spacer"></span>
+        <button id="history-done" class="ms-btn" type="button">Закрыть</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 2.22 (A1): ИИ — карта из текста / суммаризация ветки (ai.js) -->
+  <div id="ai-dialog" class="ms-modal" role="dialog" aria-modal="true"
+       aria-label="ИИ" hidden>
+    <div class="ms-modal-scrim" data-close="1"></div>
+    <div class="ms-modal-card">
+      <header class="ms-modal-head">
+        <h2 class="ms-modal-title">ИИ</h2>
+        <span class="ms-modal-spacer"></span>
+        <button id="ai-close" class="ms-modal-close" type="button"
+                title="Закрыть (Esc)" aria-label="Закрыть ИИ">✕</button>
+      </header>
+      <div class="ms-modal-body">
+        <p class="ms-modal-hint">Ключ и модель — в Настройки → ИИ. Ключ хранится только на этом Mac.</p>
+        <label class="ms-label" for="ai-text">Текст</label>
+        <textarea id="ai-text" class="ms-textarea" rows="6" spellcheck="false"
+                  placeholder="Вставьте текст — ИИ соберёт из него карту мыслей…"></textarea>
+        <div class="ms-row">
+          <button id="ai-make-map" class="ms-btn ms-btn-primary" type="button">Сделать карту</button>
+          <span id="ai-status" class="ms-status" aria-live="polite"></span>
+        </div>
+        <div class="ms-sep"></div>
+        <div class="ms-row">
+          <button id="ai-summarize" class="ms-btn" type="button">Суммаризировать ветку</button>
+          <span class="ms-hint">3–5 пунктов → заметка активной темы</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.19 (№ 74): тост — вне #editor. Раньше он лежал внутри скрытого
+       редактора и не был виден из обзора (например, после быстрого захвата). -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Движок: одна IIFE-сборка, как есть, без правок vendor/ -->
+  <script src="vendor/simpleMindMap.iife.min.js"></script>
+  <!-- 2.31: браузерный мост вместо window.prismShell (Electron) -->
+  <script src="web-bridge.js"></script>
+  <!-- 2.32: scrypt для ключа аккаунта (scrypt-js 3.0.1, MIT) -->
+  <script src="vendor/scrypt-js.js"></script>
+  <!-- 2.32: синхронизация в браузере (fetch + WebCrypto + IndexedDB) -->
+  <script src="sync-web.js"></script>
+  <!-- Наша оболочка: main.js — точка входа. 1.9: стартует обзор (router.js,
+       browser.js), редактор поднимается при входе в карту. -->
+  <script type="module" src="main.js"></script>
+</body>
+</html>

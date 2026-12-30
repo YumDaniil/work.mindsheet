@@ -1,0 +1,823 @@
+/* MindSheet v2.16 — экран обзора карт (ПЛАН-v2.8 §4).
+   Размеры — строго по таблице §4.2:
+     сайдбар 240 · пункт h34/r8/отступ 10 · иконка-круг 22 · счётчик справа серый
+     шапка h76 · заголовок 20/600 · подпись 13 приглушённая · кнопки-круги 32
+     поиск 260×32/r16 · карточка 184, превью 184×92, радиус 10 · сетка gap 28.
+   Цвета — токены ui.css (--bg-0, --panel, --ink, --amber …): тема работает сама. */
+
+/* ─────────── экран целиком ─────────── */
+
+/* absolute, а не relative: #browser — оверлей поверх страницы (inset: 0).
+   relative в потоке получал высоту от содержимого (351 вместо 413) —
+   кнопка возврата и зона края повисли бы выше низа окна. absolute сам
+   является containing block для .br-restore-btn / .br-edge-zone. */
+#browser.browser {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--bg-0);
+  color: var(--ink);
+  font-family: var(--font-body);
+  z-index: 40;                 /* поверх плавающего хрома редактора, когда оба в DOM */
+  -webkit-user-select: none;
+  user-select: none;
+}
+#browser[hidden] { display: none; }
+
+/* ─────────── сайдбар ─────────── */
+
+.br-sidebar {
+  width: 240px;
+  flex: 0 0 240px;
+  box-sizing: border-box;
+  padding: 0 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line-soft);
+  overflow: hidden;
+  transition: margin-left 220ms var(--ease);
+}
+/* ─────────── панель: свёрнутая (2.10) ───────────
+   Раньше правило жило здесь и проигрывало .br-sidebar:hover (оба специфичности
+   0,2,0 → побеждал hover, панель не уезжала). Состояние ставит класс
+   is-panel-collapsed из browser.js, правило — с !important. */
+
+/* кнопка свернуть — В ПАНЕЛИ (уезжает вместе с ней — так и задумано) */
+
+/* верх: место под «светофоры» macOS (y≈22) + кнопка свернуть панель */
+.br-top {
+  height: 52px;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  padding-left: 62px;          /* «светофоры»: 16 + 3×12 + 2×8 */
+  box-sizing: border-box;
+}
+.br-panel-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-left: auto;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+.br-sidebar:hover .br-panel-btn { opacity: 1; }
+.br-panel-btn:hover { background: var(--panel-2); color: var(--ink); }
+.br-panel-btn:focus-visible { opacity: 1; outline: 2px solid var(--amber); outline-offset: 1px; }
+
+/* Панель свёрнута: !important — иначе hover на осиротевшей полосе 0 px
+   держит margin-left: 0 (проверено: без !important computed так и оставался 0). */
+#browser.is-panel-collapsed .br-sidebar { margin-left: -240px !important; }
+
+/* ─────────── 2.10: возврат панели — ВНЕ панели ───────────
+   Живёт прямо в #browser (position: absolute#browser: relative), поэтому
+   не уезжает вместе с панелью. left: 80px — правее «светофоров» macOS
+   (x = 16…62), top 23 px = кнопка на оси светофоров. */
+.br-restore-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+  position: absolute;
+  left: 80px;
+  top: 23px;
+  z-index: 45;                 /* выше .br-main/#editor, ниже меню и окон (60+) */
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.br-restore-btn:hover { color: var(--ink); border-color: var(--line); }
+.br-restore-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+#browser.is-panel-collapsed .br-restore-btn { display: inline-flex; }
+
+/* Шапка не залезает под кнопку возврата, когда панели нет */
+#browser.is-panel-collapsed .br-head { padding-left: 120px; }
+
+/* Край окна: 8 px у левого края — навести и подождать 120 мс */
+.br-edge-zone {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 44;
+  -webkit-app-region: no-drag;
+}
+#browser.is-panel-collapsed .br-edge-zone { display: block; }
+
+.br-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px 10px;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+/* 2.32: знак MindSheet - как на сайте (site/index.html .brand-mark).
+   Цвет - currentColor, поэтому работает в светлой и тёмной теме. */
+.br-brand-mark {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  color: var(--amber);
+}
+.br-brand-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* пункты: высота 34, радиус 8, отступ 10 */
+.br-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.br-item {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.br-item:hover { background: var(--panel-2); }
+.br-item.is-active {
+  background: var(--panel-3);
+  font-weight: 600;
+}
+.br-item:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+/* иконка пункта — круг 22 */
+.br-item-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+  background: var(--panel-2);
+}
+.br-item.is-active .br-item-icon { color: var(--amber-ink); background: var(--panel); }
+.br-item-icon svg { width: 13px; height: 13px; }
+
+.br-item-label { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.br-count { color: var(--ink-meta); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* ── папки (1.10, §3.2) — раздел между «Недавними» и «Корзиной» ── */
+
+.br-nav-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 0 0;
+}
+.br-nav-sep {
+  height: 1px;
+  margin: 10px 10px 6px;
+  background: var(--line-soft);
+}
+.br-folder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px 4px;
+  color: var(--ink-meta);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.br-folder-add {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-meta);
+  font-size: 15px;
+  line-height: 1;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.br-folder-add:hover { background: var(--panel-2); color: var(--ink); }
+.br-folder-item {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.br-folder-item:hover { background: var(--panel-2); }
+.br-folder-item.is-active { background: var(--panel-3); font-weight: 600; }
+.br-folder-item:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+.br-folder-ico { width: 14px; height: 14px; color: var(--ink-2); flex: 0 0 14px; }
+.br-folder-ico svg { width: 14px; height: 14px; }
+.br-folder-name {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.br-folder-new { padding: 1px 0 2px; }
+.br-folder-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--amber);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.br-folder-input:focus { outline: none; }
+.br-folder-empty {
+  padding: 2px 10px 4px;
+  color: var(--ink-meta);
+  font-size: 12px;
+}
+
+/* правая кнопка мыши: меню у курсора */
+.br-menu-cursor { position: fixed; }
+
+/* «Переместить в…» — подменю со списком папок */
+.br-menu-sub { display: flex; flex-direction: column; }
+.br-menu.is-sub { position: static; z-index: auto; box-shadow: none; padding: 2px 0 2px 8px; border: 0; }
+.br-menu-check { color: var(--amber); font-size: 11px; margin-left: auto; }
+.br-folder {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-meta);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.br-folder::before {
+  content: '+';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px dashed var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+.br-folder:hover { background: var(--panel-2); color: var(--ink); }
+.br-folder[disabled] { opacity: .5; cursor: default; }
+
+/* ─────────── рабочая область ─────────── */
+
+.br-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* шапка: высота 76 */
+.br-head {
+  height: 76px;
+  flex: 0 0 76px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.br-head-titles { min-width: 0; }
+.br-head h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.br-head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--ink-meta);
+}
+
+.br-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* кнопки справа — круги 32 */
+.br-tool-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  border: 1px solid var(--chrome-border);
+  background: var(--chrome-fill);
+  color: var(--ink-meta);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.br-tool-btn:hover { background: var(--chrome-hover); color: var(--ink); }
+.br-tool-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.br-tool-btn.is-list { color: var(--amber-ink); }
+
+.br-text-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--error);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.br-text-btn:hover { background: var(--error-a12); }
+.br-text-btn[hidden] { display: none; }
+
+/* поиск 260×32/r16 */
+.br-search {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 260px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--dur-hover) var(--ease);
+}
+.br-search::placeholder { color: var(--ink-2); }
+.br-search:focus { border-color: var(--amber); }
+.br-search::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+/* ─────────── сетка карточек ─────────── */
+
+.br-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 28px;
+}
+
+/* карточка: ширина 184, превью 184×92, радиус 10 */
+.br-card {
+  position: relative;
+  width: 184px;
+  flex: 0 0 184px;
+  border-radius: 10px;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+}
+.br-card:focus-visible { box-shadow: 0 0 0 2px var(--amber); }
+.br-thumb {
+  width: 184px;
+  height: 92px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--card-ring);
+  box-shadow: var(--chrome-shadow);
+  overflow: hidden;
+  transition: transform var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease),
+              border-color var(--dur-hover) var(--ease);
+}
+.br-card:hover .br-thumb {
+  transform: translateY(-1px);
+  box-shadow: var(--menu-shadow);
+  border-color: var(--line);
+}
+.br-thumb canvas {
+  display: block;
+  width: 184px;
+  height: 92px;
+}
+.br-name {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+}
+.br-date {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-meta);
+  padding: 0 2px;
+}
+.br-rename {
+  margin-top: 8px;
+  width: 100%;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  border: 1px solid var(--amber);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.br-more {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease);
+}
+.br-card:hover .br-more { opacity: 1; }
+.br-more:hover { background: var(--panel-2); color: var(--ink); }
+
+/* корзина: подписи и две кнопки под карточкой.
+   2.19 (№ 8): кнопки — отдельной строкой ПОД датой (в потоке, не поверх
+   названия), всегда видимы и доступны с клавиатуры. */
+.br-trash-acts {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 6px;
+  margin-top: 8px;
+  opacity: 1;
+  pointer-events: auto;
+}
+.br-trash-acts .br-mini { min-width: 0; max-width: 100%; }
+.br-mini {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.br-mini:hover { background: var(--panel-2); }
+.br-mini.is-danger { color: var(--error); }
+.br-mini.is-danger:hover { background: var(--error-a12); border-color: var(--error); }
+
+/* ─────────── вид «список» (§4.4) ─────────── */
+
+.br-grid.is-list {
+  display: block;
+  padding: 12px 24px;
+}
+.br-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  outline: none;
+  transition: background var(--dur-hover) var(--ease);
+}
+.br-row:hover { background: var(--panel-2); }
+.br-row:focus-visible { box-shadow: 0 0 0 2px var(--amber); }
+.br-row + .br-row { border-top: 1px solid var(--line-soft); }
+.br-row-icon {
+  width: 40px;
+  height: 24px;
+  flex: 0 0 40px;
+  border-radius: 5px;
+  border: 1px solid var(--line-soft);
+  background: var(--panel);
+  overflow: hidden;
+  display: inline-flex;
+}
+.br-row-icon canvas { display: block; width: 40px; height: 24px; }
+.br-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.br-row-date { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.br-row .br-more { position: static; opacity: .7; }
+.br-row .br-mini { flex: 0 0 auto; }
+
+/* ─────────── пустое состояние (§4.6) ─────────── */
+
+.br-empty {
+  flex: 1 0 100%;
+  min-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.br-grid.is-list .br-empty { min-height: 45vh; }
+.br-empty-title { font-size: 17px; font-weight: 600; color: var(--ink); }
+.br-empty-sub { font-size: 13px; }
+.br-empty-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: 12px;
+  height: 34px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--amber);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter var(--dur-hover) var(--ease);
+}
+.br-empty-btn:hover { filter: brightness(1.06); }
+
+/* ─────────── меню «…» ─────────── */
+
+.br-menu {
+  position: fixed;
+  z-index: 80;
+  min-width: 168px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--menu-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.br-menu-item {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.br-menu-item:hover { background: var(--panel-2); }
+.br-menu-item.is-danger { color: var(--error); }
+.br-menu-item.is-danger:hover { background: var(--error-a12); }
+
+
+/* ─────────── 2.18: меню шаблонов у «✎» ─────────── */
+
+.br-templates {
+  min-width: 232px;
+  max-height: min(420px, calc(100vh - 120px));
+  overflow-y: auto;
+}
+.br-tpl-item {
+  height: auto;
+  min-height: 32px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.br-tpl-title { font-size: 13px; line-height: 1.25; }
+.br-tpl-hint { font-size: 11px; line-height: 1.25; color: var(--ink-2); }
+.br-tpl-item:hover .br-tpl-hint { color: var(--ink); }
+
+/* ─────────── узкое окно ─────────── */
+
+@media (max-width: 720px) {
+  .br-sidebar { width: 200px; flex-basis: 200px; }
+  #browser.is-panel-collapsed .br-sidebar { margin-left: -200px !important; }
+  .br-search { width: 160px; }
+  .br-head { padding: 0 16px; }
+  #browser.is-panel-collapsed .br-head { padding-left: 120px; }
+  .br-grid { padding: 16px; gap: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #browser .br-thumb,
+  #browser .br-sidebar,
+  #browser .br-trash-acts,
+  #browser .br-more { transition: none; }
+}
+
+/* ─────────── 1.9: скрытый редактор ───────────
+   #editor обёрнут вокруг прежнего .app (position:absolute; inset:0). Атрибут
+   hidden против такого правила не работает — гасим явно. */
+#editor[hidden] { display: none !important; }
+#editor { position: absolute; inset: 0; }
+
+
+/* ═════════════ 2.32, этап 2: обзор - заголовки, карточки, пустое состояние ═════════════ */
+
+/* Заголовки - Playfair, как на сайте */
+.br-head h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -.01em;
+}
+.br-empty-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: -.01em;
+}
+
+/* Карточка: подъём, янтарная обводка и мягкая тень при наведении */
+.br-thumb {
+  transition: transform .25s var(--ease), box-shadow .3s, border-color .3s;
+}
+.br-card:hover .br-thumb {
+  transform: translateY(-3px);
+  border-color: rgba(212, 136, 74, .45);
+  box-shadow: var(--menu-shadow), 0 14px 30px -16px rgba(212, 136, 74, .35);
+}
+.br-card:active .br-thumb { transform: translateY(-1px) scale(.99); }
+
+/* Пустое состояние: главная кнопка - янтарный градиент с бликом, тёмный текст */
+.br-empty-btn {
+  position: relative;
+  overflow: hidden;
+  height: 38px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f0b070, #d4884a 55%, #b5723a);
+  color: var(--on-amber);
+  font-weight: 700;
+  font-size: 13.5px;
+  box-shadow: 0 10px 26px -12px rgba(212, 136, 74, .65), inset 0 1px 0 rgba(255, 255, 255, .3);
+  transition: transform .25s var(--ease), box-shadow .3s, filter .3s;
+}
+.br-empty-btn::after {
+  content: "";
+  position: absolute; top: 0; left: -70%;
+  width: 44%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: skewX(-18deg);
+  transition: left .7s var(--ease);
+  pointer-events: none;
+}
+.br-empty-btn:hover {
+  filter: none;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px -12px rgba(212, 136, 74, .75), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.br-empty-btn:hover::after { left: 130%; }
+.br-empty-btn:active { transform: translateY(0) scale(.99); }
+
+@media (prefers-reduced-motion: reduce) {
+  .br-thumb, .br-empty-btn, .br-empty-btn::after { transition: none; }
+}
+
+
+/* ───────────── 2.32, этап 4: появление пустого состояния ───────────── */
+.br-empty { animation: brEmptyIn .5s var(--ease) both; }
+@keyframes brEmptyIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .br-empty { animation: none; }
+}
+
+
+/* ═════════════ 2.32, этап 5: живость обзора ═════════════ */
+
+/* Карточки появляются каскадом (до 8 карточек, дальше - без задержки) */
+.br-grid > .br-card, .br-grid > .br-row { animation: brCardIn .42s var(--ease) both; }
+.br-grid > .br-card:nth-child(2), .br-grid > .br-row:nth-child(2) { animation-delay: .04s; }
+.br-grid > .br-card:nth-child(3), .br-grid > .br-row:nth-child(3) { animation-delay: .08s; }
+.br-grid > .br-card:nth-child(4), .br-grid > .br-row:nth-child(4) { animation-delay: .12s; }
+.br-grid > .br-card:nth-child(5), .br-grid > .br-row:nth-child(5) { animation-delay: .16s; }
+.br-grid > .br-card:nth-child(6), .br-grid > .br-row:nth-child(6) { animation-delay: .2s; }
+.br-grid > .br-card:nth-child(7), .br-grid > .br-row:nth-child(7) { animation-delay: .24s; }
+.br-grid > .br-card:nth-child(8), .br-grid > .br-row:nth-child(8) { animation-delay: .28s; }
+@keyframes brCardIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Скользящий янтарный индикатор активного раздела слева (двигает browser.js) */
+.br-nav { position: relative; }
+.br-nav-ind {
+  position: absolute; left: 0; top: 0; width: 3px; height: 18px;
+  border-radius: 3px; background: var(--amber);
+  opacity: 0; pointer-events: none;
+  transition: transform .28s var(--ease), opacity .2s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .br-grid > .br-card, .br-grid > .br-row { animation: none; }
+  .br-nav-ind { transition: none; }
+}

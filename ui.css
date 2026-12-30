@@ -1,0 +1,1133 @@
+/* ───────────── шрифты (2.32): Manrope и Playfair Display, файлами рядом,
+   без сети (приложение работает офлайн) ───────────── */
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/Manrope-400-800-cyrillic-ext.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/Manrope-400-800-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/Manrope-400-800-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/Manrope-400-800-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(fonts/PlayfairDisplay-500-700-italic-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(fonts/PlayfairDisplay-500-700-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(fonts/PlayfairDisplay-500-700-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(fonts/PlayfairDisplay-500-700-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(fonts/PlayfairDisplay-500-700-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url(fonts/PlayfairDisplay-500-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* MindSheet v1.7 — интерфейс в стиле Prism.
+   Хром — плавающие слои поверх полотна (§3, §4.1, §4.2, §4.7, §8).
+   Тёмная тема — §7: токены светлая/тёмная в --l-* / --d-*, режим на html[data-theme].
+   Подробности — ПЛАН-v1.3.2.md. */
+
+/* ───────────── токены: светлая и тёмная пары ─────────────
+   Тёмные значения пишутся ОДИН раз (--d-*) и тремя правилами подключаются (§7.2):
+   1) :root           — светлая по умолчанию;
+   2) html[data-theme="dark"] — JS поставил тёмную;
+   3) @media (prefers-color-scheme: dark) html:not([data-theme]) — до старта JS,
+      чтобы на тёмной системе не мигало белым. */
+/* Reset: браузер даёт body margin 8px — при absolute правый/нижний край
+   «уезжал» на 8 px (рейл стоял на x=6, ширина 200 включая 1 px рамки).
+   Локальный сброс ДО токенов, чтобы токены считались уже на нулевом box. */
+html, body { margin: 0; padding: 0; }
+
+:root {
+  /* светлая */
+  --l-bg0: #f7f5f1;
+  --l-bg1: #f2efea;
+  --l-bg2: #ece8e2;
+  --l-panel: #ffffff;
+  --l-panel-2: #f0ece6;
+  --l-panel-3: #e7e2da;
+  --l-amber: #c8804a;
+  --l-amber-ink: #b06f3c;
+  --l-teal: #5f8f88;
+  --l-ink: #2a2723;
+  --l-ink-2: #625c54;          /* 2.17: было #78726a (4.04 на panel-2, 4.15 на bg-1) → 5.6+ */
+  --l-line: #e2ddd4;
+  --l-line-soft: #ebe7e0;
+  --l-error: #b4573f;
+  --l-error-a12: rgba(180, 87, 63, .12);
+  /* 2.16: контраст (ПЛАН-v2.16 §4) — посчитано по формуле luminance */
+  --l-on-amber: #141210;        /* текст на янтаре: 5.9:1 (было #fff 3.2:1) */
+  --l-ink-meta: #625c54;        /* 2.17: 5.13 на panel-3 (счётчик активного пункта), 5.76 на bg-1 */
+  --l-card-ring: rgba(42, 39, 35, .24);
+  --l-swatch-ring: rgba(42, 39, 35, .50);
+  --l-ink-tab: #57514a;         /* иконки вкладок настроек: 6.8:1 */
+  --l-chrome-fill: rgba(255, 255, 255, .55);
+  --l-chrome-hover: rgba(255, 255, 255, .78);
+  --l-chrome-border: rgba(226, 221, 212, .9);
+  --l-chrome-shadow: 0 1px 2px rgba(42, 39, 35, .06);
+  --l-menu-shadow: 0 1px 0 rgba(42, 39, 35, .04), 0 12px 32px rgba(42, 39, 35, .14), 0 2px 6px rgba(42, 39, 35, .06);
+  --l-scrim: rgba(42, 39, 35, .18);
+  --l-toast-bg: rgba(42, 39, 35, .92);
+  --l-toast-ink: #f7f5f1;
+
+  /* тёмная (§7.1, §7.5); 2.32: палитра как на сайте - тёплый почти чёрный фон,
+     янтарь #d4884a / #f2b378, тёплые линии rgba(244,238,228,.x) */
+  --d-bg0: #0e0c0a;
+  --d-bg1: #15120e;
+  --d-bg2: #1b1712;
+  --d-panel: #161512;
+  --d-panel-2: #1e1b17;
+  --d-panel-3: #262220;
+  --d-amber: #d4884a;
+  --d-amber-ink: #f2b378;
+  --d-teal: #5f8f88;
+  --d-ink: #f4eee4;
+  --d-ink-2: #a79d8e;
+  --d-line: #2a2724;
+  --d-line-soft: #1f1c19;
+  --d-error: #d97762;
+  --d-error-a12: rgba(217, 119, 98, .16);
+  /* 2.16: контраст (ПЛАН-v2.16 §4); 2.32: пересчитано под палитру сайта */
+  --d-on-amber: #141210;        /* текст на янтаре: 6.6:1 */
+  --d-ink-meta: #b0a797;        /* подписи/иконки: 7.8:1 на bg-1 */
+  --d-card-ring: rgba(244, 238, 228, .26);
+  --d-swatch-ring: rgba(244, 238, 228, .42);
+  --d-ink-tab: #d3cdc2;         /* иконки вкладок настроек: 10.1:1 */
+  --d-chrome-fill: rgba(244, 238, 228, .07);
+  --d-chrome-hover: rgba(244, 238, 228, .12);
+  --d-chrome-border: rgba(244, 238, 228, .10);
+  --d-chrome-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  --d-menu-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .3);
+  --d-scrim: rgba(0, 0, 0, .55);
+  --d-toast-bg: rgba(244, 238, 228, .94);
+  --d-toast-ink: #0e0c0a;
+
+  /* ── актуальные: светлая ── */
+  --bg-0: var(--l-bg0);
+  --bg-1: var(--l-bg1);
+  --bg-2: var(--l-bg2);
+  --panel: var(--l-panel);
+  --panel-2: var(--l-panel-2);
+  --panel-3: var(--l-panel-3);
+  --amber: var(--l-amber);
+  --amber-ink: var(--l-amber-ink);
+  --teal: var(--l-teal);
+  --ink: var(--l-ink);
+  --ink-2: var(--l-ink-2);
+  --line: var(--l-line);
+  --line-soft: var(--l-line-soft);
+  --error: var(--l-error);
+  --error-a12: var(--l-error-a12);
+  --chrome-fill: var(--l-chrome-fill);
+  --chrome-hover: var(--l-chrome-hover);
+  --chrome-border: var(--l-chrome-border);
+  --chrome-shadow: var(--l-chrome-shadow);
+  --menu-shadow: var(--l-menu-shadow);
+  --scrim: var(--l-scrim);
+  --toast-bg: var(--l-toast-bg);
+  --toast-ink: var(--l-toast-ink);
+  --on-amber: var(--l-on-amber);
+  --ink-meta: var(--l-ink-meta);
+  --card-ring: var(--l-card-ring);
+  --swatch-ring: var(--l-swatch-ring);
+  --ink-tab: var(--l-ink-tab);
+
+  color-scheme: light;
+
+  /* Переходов цвета нет: у #map инлайн-фон от движка, и transition от старого
+     значения «залипал» (замерено: фон не менялся и через 550 мс). Тема
+     переключается мгновенно. */
+
+  --font-body: "Manrope", -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur-hover: 160ms;
+  --dur-node: 180ms;
+  --dur-camera: 300ms;
+  --dur-modal: 240ms;
+
+  /* хром оболочки — §3.3, §8.2 */
+  --topbar-h: 56px;          /* высота плавающей верхней полосы */
+  --dock-h: 56px;            /* высота нижнего дока (1.3.3: было 64) */
+  --dock-capsule-h: 48px;    /* капсулы h48, r24 (1.3.3: было 56/28) */
+  --rail-w: 200px;
+  --rail-m: 12px;
+  --rail-top: 80px;          /* топбар 56 + 24 воздуха */
+  --rail-bottom: 76px;       /* док 64 + 12 */
+  --chrome-blur: blur(14px) saturate(1.4);
+
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+}
+
+html[data-theme="dark"] {
+  --bg-0: var(--d-bg0);
+  --bg-1: var(--d-bg1);
+  --bg-2: var(--d-bg2);
+  --panel: var(--d-panel);
+  --panel-2: var(--d-panel-2);
+  --panel-3: var(--d-panel-3);
+  --amber: var(--d-amber);
+  --amber-ink: var(--d-amber-ink);
+  --teal: var(--d-teal);
+  --ink: var(--d-ink);
+  --ink-2: var(--d-ink-2);
+  --line: var(--d-line);
+  --line-soft: var(--d-line-soft);
+  --error: var(--d-error);
+  --error-a12: var(--d-error-a12);
+  --chrome-fill: var(--d-chrome-fill);
+  --chrome-hover: var(--d-chrome-hover);
+  --chrome-border: var(--d-chrome-border);
+  --chrome-shadow: var(--d-chrome-shadow);
+  --menu-shadow: var(--d-menu-shadow);
+  --scrim: var(--d-scrim);
+  --toast-bg: var(--d-toast-bg);
+  --toast-ink: var(--d-toast-ink);
+  --on-amber: var(--d-on-amber);
+  --ink-meta: var(--d-ink-meta);
+  --card-ring: var(--d-card-ring);
+  --swatch-ring: var(--d-swatch-ring);
+  --ink-tab: var(--d-ink-tab);
+  color-scheme: dark;
+}
+
+/* до старта JS: система в тёмной, data-theme ещё нет */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --bg-0: var(--d-bg0);
+    --bg-1: var(--d-bg1);
+    --bg-2: var(--d-bg2);
+    --panel: var(--d-panel);
+    --panel-2: var(--d-panel-2);
+    --panel-3: var(--d-panel-3);
+    --amber: var(--d-amber);
+    --amber-ink: var(--d-amber-ink);
+    --teal: var(--d-teal);
+    --ink: var(--d-ink);
+    --ink-2: var(--d-ink-2);
+    --line: var(--d-line);
+    --line-soft: var(--d-line-soft);
+    --error: var(--d-error);
+    --error-a12: var(--d-error-a12);
+    --chrome-fill: var(--d-chrome-fill);
+    --chrome-hover: var(--d-chrome-hover);
+    --chrome-border: var(--d-chrome-border);
+    --chrome-shadow: var(--d-chrome-shadow);
+    --menu-shadow: var(--d-menu-shadow);
+    --scrim: var(--d-scrim);
+    --toast-bg: var(--d-toast-bg);
+    --toast-ink: var(--d-toast-ink);
+    --on-amber: var(--d-on-amber);
+    --ink-meta: var(--d-ink-meta);
+    --card-ring: var(--d-card-ring);
+    --swatch-ring: var(--d-swatch-ring);
+    --ink-tab: var(--d-ink-tab);
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-0);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ───────────── каркас: полотно под всем ───────────── */
+.app {
+  position: relative;
+  display: block;
+  height: 100vh;
+  width: 100vw;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  /* 2.32: раньше здесь были z-index: 0 + isolation: isolate - .stage был
+     отдельным слоем, поэтому полоса листов (z 30 внутри) оказывалась ПОД
+     стеклянной шапкой (z 10 у .topbar в .app). Шапка получила фон и
+     закрыла листы. Убрали свой слой: дети .stage теперь считаются в общем
+     слое .app, полоса листов (30) выше шапки (10), а карта (auto) и док (20)
+     остаются как были. */
+  background: var(--bg-0);
+  /* 1.5.1 §2.3 (вариант А): маски на полотне БОЛЬШЕ НЕТ.
+     Замеры 1.5.1 в живом окне Electron 45.6.1 и в браузере:
+       • затухание у краёв держится на ~8 px и на скриншоте невидимо;
+       • `mask-composite` у составной маски в этой сборке Chromium не работает —
+         любой вариант (source-in/intersect/add) режет .stage НЕ в форме рамки;
+       • маска заставляет полотно всё время жить в композитном слое.
+     Затухание теперь рисует .stage::after заливкой цветом фона (ниже). */
+}
+
+/* Вуаль у краёв: заливка цветом фона ПОВЕРХ карты, не маска.
+   Не режет ни содержимое, ни клики (pointer-events: none) и не зависит
+   от mask-composite. Слой внутри .stage → выше карты и ниже дока. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, var(--bg-0) 0, transparent 56px) top / 100% 56px no-repeat,
+    linear-gradient(to top, var(--bg-0) 0, transparent 28px) bottom / 100% 28px no-repeat,
+    linear-gradient(to right, var(--bg-0) 0, transparent 20px) left / 20px 100% no-repeat,
+    linear-gradient(to left, var(--bg-0) 0, transparent 20px) right / 20px 100% no-repeat;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-0);
+}
+
+/* ───────────── верх: плавающая строка, без фона ───────────── */
+.topbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--topbar-h);
+  z-index: 10;
+  padding: 0 16px 0 0;               /* слева 0: место «светофоров» (§3.2) */
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.topbar > * { pointer-events: auto; margin-top: 12px; }
+
+/* Капсула ‹ + логотип УБРАНА в 1.3 (§3.1): название листа стоит на её месте. */
+
+.capsule-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.capsule-btn:hover { background: var(--panel-2); color: var(--ink); }
+.capsule-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.capsule-btn[disabled] { opacity: .4; cursor: default; }
+.capsule-btn[disabled]:hover { background: transparent; color: var(--ink-2); }
+
+/* название карты — редактируемое, 15 px medium (§3.3) */
+.map-title {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--ink);
+  padding: 8px 6px;
+  margin-left: 80px;                  /* место убранной капсулы: x=80, §3.1 */
+  border-radius: 8px;
+  border: 1px solid transparent;
+  outline: none;
+  height: 32px;
+  max-width: 52vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--dur-hover) var(--ease),
+              border-color var(--dur-hover) var(--ease);
+  cursor: text;
+}
+.map-title:hover { background: var(--panel-2); }
+.map-title:focus {
+  background: var(--panel);
+  border-color: var(--amber);
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.topbar-spacer { flex: 1 1 auto; pointer-events: none; }
+
+/* Кнопки поиска в шапке больше нет (1.3.2): копия живёт в нижнем доке
+   (#btn-search-dock). Правило .topbar #btn-search удалено вместе с кнопкой. */
+
+/* ───────────── переключатель темы — УБРАН (§5) ─────────────
+   ☀/🌙/🖥 справа сверху больше нет: тема переключается в окне настроек
+   (⌘,), вкладка «Тема». Селектор .theme-btn оставлен пустым, чтобы не
+   ломать старые ссылки; окно настроек рисует свои .settings-seg. */
+
+/* ───────────── общие кнопки (меню форматов/импорт внутри настроек) ───────────── */
+.btn {
+  -webkit-appearance: none;
+  appearance: none;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--dur-hover) var(--ease),
+              border-color var(--dur-hover) var(--ease),
+              transform var(--dur-hover) var(--ease),
+              color var(--dur-hover) var(--ease);
+}
+.btn:hover { background: var(--panel-2); border-color: var(--panel-3); }
+.btn:active { transform: scale(.98); }
+.btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.btn[disabled] { opacity: .45; cursor: default; transform: none; }
+
+.btn-primary {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-amber);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--amber-ink); border-color: var(--amber-ink); color: var(--on-amber); }
+
+/* ───────────── нижний док: без фона, капсулы и круги ───────────── */
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--dock-h);
+  padding: 0 16px 4px;   /* 1.3.2: было 12px — весь док на 8 px ниже */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  z-index: 20;                          /* 1.4 §3.1: док гарантированно выше карты */
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dock-group { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.dock-spacer { flex: 1 1 auto; }
+.dock-divider { width: 1px; height: 20px; background: var(--line); flex: 0 0 auto; }
+
+/* ───────────── притухание дока: ровно через 1000 мс после ухода ─────────────
+   Класс вешает ui.js (dockScheduleIdle). Правило — только на группы и разделитель,
+   полоса овалов и меню экспорта — отдельные слои (риск R1). */
+#dock .dock-group,
+#dock .dock-divider {
+  opacity: 1;
+  filter: saturate(1);
+  transition: opacity 240ms ease, filter 240ms ease;
+}
+html.dock-idle #dock .dock-group,
+html.dock-idle #dock .dock-divider {
+  opacity: .68;
+  filter: saturate(.6);
+  transition: opacity 240ms ease, filter 240ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  #dock .dock-group,
+  #dock .dock-divider { transition: none; }
+}
+/* hover на отдельной кнопке притухание не отменяет — правило выше специфичнее
+   (.dock-group > .dock-circle), поэтому кнопка своего opacity не ставит. */
+
+.dock-capsule {
+  height: var(--dock-capsule-h);
+  border-radius: calc(var(--dock-capsule-h) / 2);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  background: var(--chrome-fill);
+  border: 1px solid var(--chrome-border);
+  box-shadow: var(--chrome-shadow);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  backdrop-filter: var(--chrome-blur);
+}
+
+.dock-circle {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--dock-capsule-h);
+  height: var(--dock-capsule-h);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--chrome-border);
+  background: var(--chrome-fill);
+  box-shadow: var(--chrome-shadow);
+  color: var(--ink);
+  -webkit-backdrop-filter: var(--chrome-blur);
+  backdrop-filter: var(--chrome-blur);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), transform 120ms var(--ease);
+}
+.dock-circle:hover { background: var(--chrome-hover); }
+.dock-circle:active { transform: scale(.97); }
+.dock-circle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.dock-circle[disabled] { opacity: .4; cursor: default; }
+.dock-circle[disabled]:hover { background: var(--chrome-fill); }
+
+.dock-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 42px;
+  min-width: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 21px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1 var(--font-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--dur-hover) var(--ease);
+}
+.dock-btn:hover { background: var(--panel-2); }
+.dock-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.dock-btn.is-mono { font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* 1.4: иконка кнопки рисуется через ::before из data-glyph — текст кнопки служебный.
+   Так #dock-info (§5) остаётся с пустым innerText: самих глифов в DOM нет. */
+.dock-btn[data-glyph] { font-size: 0; }
+.dock-btn[data-glyph]::before {
+  content: attr(data-glyph);
+  font: 500 15px/1 var(--font-body);
+  color: inherit;
+}
+
+/* .dock-stat и #btn-node-style удалены в 1.4: подписи ушли в title, кнопка — вон */
+
+/* ───────────── тост: над доком (64 + 24) ───────────── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 88px;
+  transform: translate(-50%, 8px);
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-hover) var(--ease),
+              transform var(--dur-hover) var(--ease);
+  /* 2.19 (№ 74): тост вынесен в body — он должен быть выше обзора (#browser, 40)
+     и его меню (60–80), но ниже окна настроек (100). */
+  z-index: 90;
+  max-width: 60vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ПЛАН-v1.3.2 R13 — ОТМЕНЕНО в 1.4.1 §5: полоса наверху, снизу док 56 —
+   тосту нечего объезжать, он остаётся на bottom: 88.
+html[data-rail="strip"] .toast {
+  bottom: calc(var(--dock-h, 64px) + var(--strip-h, 40px) + 16px);
+}
+*/
+
+/* ───────────── узлы движка: скругления и текст ───────────── */
+/* Reset: браузер даёт <p> margin 16px, а foreignObject узла ~20px —
+   текст уезжает и обрезается. !important обязателен: inline-стили движка. */
+#map foreignObject p,
+#map foreignObject div {
+  margin: 0 !important;
+  padding: 0 !important;
+  /* 2.19 (№ 24): строка — 1.2, как считает высоту движок (getTextRectInfo).
+     С 1.35 три строки (56.7 px) не влезали в foreignObject 51 px и низ
+     третьей строки срезался. */
+  line-height: 1.2;
+}
+#map foreignObject p {
+  letter-spacing: -0.01em;
+}
+
+/* скругление hover-рамки активного узла */
+#map rect.smm-hover-node {
+  rx: 10;
+  ry: 10;
+}
+
+/* 2.7 — картинка темы: ОДНА, в слоте движка (g.smm-node > image), над текстом.
+   Сторожа: если у слота нет реального адреса (остался от 2.6 как url:null),
+   он не занимает места и не рисуется — иначе над текстом остаётся пустая
+   полоса, а пользователь видит «вторую картинку». Сам слот в данных чистит
+   paste.js (dropEmptySlots), это подстраховка на один кадр. */
+#map g.smm-node > image {
+  border-radius: 6px;
+}
+#map g.smm-node > image:not([xlink\\:href]),
+#map g.smm-node > image[xlink\\:href=""],
+#map g.smm-node > image[xlink\\:href="null"] {
+  display: none;
+}
+
+/* ───────────── появление и анимации — §3.2.5 ───────────── */
+/* Появление узла.
+   ВАЖНО: анимировать transform на g.smm-node нельзя — движок позиционирует
+   узлы собственным transform (translate), и transform-box:fill-box его сбивает
+   (узлы уезжают в угол холста). Анимируем только прозрачность. */
+@keyframes prism-node-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes prism-draw-edge {
+  from { stroke-dashoffset: var(--len, 400); }
+  to   { stroke-dashoffset: 0; }
+}
+
+#map g.smm-node {
+  animation: prism-node-in var(--dur-node) var(--ease) both;
+}
+
+/* линии: лёгкая прорисовка при первом отображении */
+#map .smm-line-container > path {
+  opacity: .9;
+  stroke-linecap: round;
+  animation: prism-draw-edge 620ms var(--ease) both;
+  transition: stroke var(--dur-hover) var(--ease),
+              stroke-width var(--dur-hover) var(--ease);
+}
+
+/* смена листа */
+@keyframes prism-board-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.board-in { animation: prism-board-in 340ms var(--ease) both; }
+
+/* ───────────── мини-карта / поиск движка (лёгкая причёска) ───────────── */
+.smm-mini-map-box,
+#map-mini-map {
+  border-radius: var(--radius-md) !important;
+}
+
+/* ───────────── уважение к reduced-motion ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  #map g.smm-node { animation: none; opacity: 1; }
+  #map .smm-line-container > path { animation: none; stroke-dashoffset: 0; }
+}
+
+/* ───────────── 1.9: кнопка «Все карты» в редакторе (§7.4) ─────────────
+   Стоит на месте убранной в 1.3 капсулы: x=80, центр на оси 28 px
+   (topbar: 12 + h32/2 = 28 — как «светофоры» y=22+7). Название карты
+   сдвигается правее (margin-left 80 → 0, отступ даёт кнопка). */
+.topbar .home-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  margin-left: 80px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease);
+}
+.topbar .home-btn svg { width: 18px; height: 18px; }
+.topbar .home-btn:hover { background: var(--panel-2); color: var(--ink); }
+.topbar .home-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+/* 2.31: на Windows/Linux нет «светофоров» macOS — кнопка у самого края окна. */
+html[data-os] .topbar .home-btn { margin-left: 16px; }
+.topbar .home-btn + .map-title { margin-left: 2px; }
+
+/* ─────────────────────────────────────────────────────────────
+   1.12: поле ввода текста узла не должно давать белый фон.
+   Замер: .ql-editor прозрачный, а .smm-richtext-node-edit-wrap
+   (обёртка quill в foreignObject) держал rgb(255,255,255).
+   На тёмной теме это выглядело как белая плашка вокруг текста.
+   Правило узкое — только внутри редактора узла.
+   ───────────────────────────────────────────────────────────── */
+.smm-richtext-node-edit-wrap,
+.smm-richtext-node-edit-wrap .ql-container,
+.smm-richtext-node-edit-wrap .ql-editor,
+.smm-richtext-node-edit-wrap .ql-editor p {
+  background: transparent !important;
+}
+
+/* Цвет текста и каретка — из темы узла (foreignObject задаёт color).
+   quill не должен перебивать его своим чёрным. */
+.smm-richtext-node-edit-wrap .ql-editor,
+.smm-richtext-node-edit-wrap .ql-editor p,
+.smm-richtext-node-edit-wrap .ql-editor span {
+  /* ВАЖНО: свой color НЕ задаём. Движок ставит цвет темы прямо на обёртку
+     редактора (в 1.12 обёртка вне foreignObject — иначе она теряет размер).
+     Любое наше color, даже inherit, это перебьёт. */
+  caret-color: currentColor;
+}
+
+/* Выделение текста при вводе — янтарь Prism, а не синий Chrome. */
+.smm-richtext-node-edit-wrap .ql-editor ::selection,
+.smm-richtext-node-edit-wrap .ql-editor::selection {
+  background: rgba(200, 128, 74, 0.34);
+  color: inherit;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2.13: рамка у выбранной темы.
+
+   Замер 2.13: у .smm-node.active рамки в покое НЕТ — движковое
+   `.smm-node.active .smm-hover-node { opacity: 1; stroke-width: 2 }`
+   уже перебито правилом 2.6 из animations.css (opacity: 0;
+   stroke-width: 0). Но есть два бага вокруг той же рамки, и оба лежат
+   в animations.css — там же, где правило 2.6:
+
+   1) МЕРЦАНИЕ при переходе стрелками: .smm-hover-node анимируется
+      (transition: opacity 180ms), поэтому у прежней темы рамка гаснет
+      плавно и 180 мс видна уже после того, как выбор ушёл дальше;
+   2) МЫШЬ на выбранной теме рамку не показывала: правило hover стоит
+      в animations.css РАНЬШЕ `.smm-node-highlight .smm-hover-node` с
+      той же специфичностью, и та перебивала его.
+
+   Оба исправления — в конце animations.css (лист грузится после
+   ui.css, и там ход правил уже верный). Здесь только ссылка.
+   ───────────────────────────────────────────────────────────── */
+
+
+/* ───────────── 2.19 (№ 69): мини-карта и статистика в доке ───────────── */
+.dock-stat {
+  height: var(--dock-capsule-h, 48px);
+  padding: 0 10px;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .1px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.dock-stat #dock-stat-text { line-height: 1; }
+/* тумблер «Статистика в доке» выключен — капсулы нет */
+html[data-stats="off"] .dock-stat { display: none !important; }
+
+.mini-map {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--dock-h, 56px) + 18px);
+  width: 168px;
+  height: 110px;
+  z-index: 12;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--chrome-shadow, 0 4px 14px rgba(0, 0, 0, .18));
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mini-map[hidden] { display: none !important; }
+.mini-map-svg { display: block; }
+.mini-map-node { fill: var(--ink-meta, #625c54); opacity: .55; }
+.mini-map-node.is-root { fill: var(--amber); opacity: .9; }
+.mini-map-view { fill: color-mix(in srgb, var(--amber) 10%, transparent); stroke: var(--amber); stroke-width: 1.5; }
+
+/* ───────────── 2.21: кнопки дока «список» и «презентация» ───────────── */
+.dock-view-capsule { padding: 0 3px; gap: 0; }
+.dock-view-btn {
+  width: 36px;
+  min-width: 36px;
+  height: 40px;
+  padding: 0;
+  border-radius: 18px;
+}
+.dock-view-btn svg { width: 17px; height: 17px; display: block; }
+#btn-present-dock { font-size: 12px; }
+
+/* ───────────── 2.21 (N2): презентация — UI скрыт, карта на всё окно ───────────── */
+html.is-presenting .topbar,
+html.is-presenting #topbar,
+html.is-presenting #rail,
+html.is-presenting #sheet-rail,
+html.is-presenting #sheet-strip,
+html.is-presenting #dock,
+html.is-presenting .prism-extra-bar,
+html.is-presenting #prism-task-layer,
+html.is-presenting .prism-task-layer,
+html.is-presenting #prism-notes-layer,
+html.is-presenting .prism-notes-layer,
+html.is-presenting #prism-node-bar,
+html.is-presenting #prism-extras-pop,
+html.is-presenting #ai-chat,
+html.is-presenting #mini-map {
+  display: none !important;
+}
+
+.present-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--toast-bg, rgba(42, 39, 35, .92));
+  color: var(--toast-ink, #f7f5f1);
+  font: 400 12.5px/1.3 var(--font-body, -apple-system, system-ui, sans-serif);
+  letter-spacing: .01em;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .22);
+}
+.present-hint[hidden] { display: none !important; }
+
+/* 2.23 (R8): «⋯» — только на узком окне; на широком док не меняется. */
+#btn-more-dock { display: none; }
+
+/* Узкое окно (минимум 760): док с новыми кнопками обязан влезать.
+   2.23 (R8): ⚙/+ в «⋯», статистика скрыта, кнопки вида сжаты. */
+@media (max-width: 900px) {
+  .dock { gap: 3px; padding: 0 6px 4px; }
+  .dock-group { gap: 3px; }
+  .dock-stat { display: none !important; }
+  .dock-info { display: none !important; }
+  #btn-more-dock { display: inline-flex; }
+  .dock-view-btn { width: 28px; min-width: 28px; height: 38px; }
+  .dock-view-capsule { padding: 0 1px; }
+}
+
+/* 2.23 (R8, замер): широкий док сам по себе ~928 px — в полосе 901–960
+   он переполнял окно (scrollWidth 928 при 901). Здесь ⚙/+ остаются (это ещё
+   «широкое» поведение), но отступы и кнопки вида сжаты.
+   2.23 (L2): добавилась 5-я кнопка вида («Матрица») — полоса 901–960
+   сжата как ≤900 (щели 3, вид 28), иначе 914 > 901. Замер: 760/901/1400. */
+@media (min-width: 901px) and (max-width: 960px) {
+  .dock { gap: 3px; padding: 0 5px 4px; }
+  .dock-group { gap: 3px; }
+  .dock-view-btn { width: 28px; min-width: 28px; height: 38px; }
+  .dock-view-capsule { padding: 0 1px; }
+}
+
+
+/* ═════════════ 2.32, этап 2: компоненты в стиле сайта ═════════════ */
+
+/* Кнопки: капсулы; главная - янтарный градиент, блик и свечение (как .btn на сайте) */
+.btn {
+  border-radius: 999px;
+  font-weight: 600;
+  transition: transform .25s var(--ease), box-shadow .3s, background .3s, color .3s, border-color .3s;
+}
+.btn:hover { border-color: var(--line); transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.99); }
+.btn[disabled]:hover { transform: none; background: var(--panel); border-color: var(--line); }
+
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  background: linear-gradient(135deg, #f0b070, #d4884a 55%, #b5723a);
+  color: var(--on-amber);
+  font-weight: 700;
+  box-shadow: 0 10px 26px -12px rgba(212, 136, 74, .65), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.btn-primary::after {
+  content: "";
+  position: absolute; top: 0; left: -70%;
+  width: 44%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: skewX(-18deg);
+  transition: left .7s var(--ease);
+  pointer-events: none;
+}
+.btn-primary:hover {
+  background: linear-gradient(135deg, #f0b070, #d4884a 55%, #b5723a);
+  border-color: transparent;
+  color: var(--on-amber);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px -12px rgba(212, 136, 74, .75), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.btn-primary:hover::after { left: 130%; }
+.btn-primary:active { transform: translateY(0) scale(.99); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-primary::after { transition: none; }
+}
+
+
+/* ═════════════ 2.32, этап 4: прелоадер, тосты, плавные появления ═════════════ */
+
+/* Прелоадер, как на сайте: знак рисуется штрихом, полоса заполняется */
+#ms-pl {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-0);
+  opacity: 1; visibility: visible;
+  transition: opacity .45s var(--ease), visibility 0s linear .45s;
+}
+#ms-pl.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+#ms-pl .pl-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#ms-pl .pl-mark { width: 58px; height: 58px; color: var(--amber-ink); }
+#ms-pl .pl-mark rect, #ms-pl .pl-mark path {
+  stroke-dasharray: 150; stroke-dashoffset: 150;
+  animation: msPlDraw 1.1s var(--ease) forwards;
+}
+#ms-pl .pl-mark circle { opacity: 0; animation: msPlFade .45s .7s forwards; }
+#ms-pl .pl-name {
+  font-family: var(--font-display); font-size: 27px; font-weight: 600;
+  letter-spacing: .03em; color: var(--ink);
+}
+#ms-pl .pl-bar {
+  width: 180px; height: 2px; border-radius: 2px;
+  background: var(--line); overflow: hidden;
+}
+#ms-pl .pl-bar i {
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--amber-ink));
+  transform-origin: 0 50%; transform: scaleX(0);
+  animation: msPlBar 1.2s var(--ease) forwards;
+}
+@keyframes msPlDraw { to { stroke-dashoffset: 0; } }
+@keyframes msPlFade { to { opacity: 1; } }
+@keyframes msPlBar { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  #ms-pl .pl-mark rect, #ms-pl .pl-mark path { animation: none; stroke-dashoffset: 0; }
+  #ms-pl .pl-mark circle { animation: none; opacity: 1; }
+  #ms-pl .pl-bar i { animation: none; transform: scaleX(1); }
+}
+
+/* Тост: капсула шрифтом интерфейса, со стеклом */
+.toast {
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  letter-spacing: .01em;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+
+/* ═════════════ 2.32, этап 5: переходы экранов и отклик на нажатие ═════════════ */
+
+/* Смена экрана обзор <-> редактор: лёгкий подъём и проявление.
+   Анимация висит на :not([hidden]) - при показе элемента из display:none
+   она запускается заново. */
+@keyframes msScreenIn {
+  from { opacity: 0; transform: translateY(10px) scale(.995); }
+  to   { opacity: 1; transform: none; }
+}
+/* Редактору - только прозрачность: transform (scale .995) менял
+   getBoundingClientRect, движок мерил холст по анимированному размеру и
+   уходил в бесконечный resize. Обзору transform не мешает. */
+@keyframes msScreenFade { from { opacity: 0; } to { opacity: 1; } }
+#editor:not([hidden]) { animation: msScreenFade .3s var(--ease) both; }
+#browser:not([hidden]) { animation: msScreenIn .26s var(--ease) both; }
+
+/* Нажатие у кнопок обзора и дока: лёгкое «вдавливание» */
+.br-tool-btn:active, .br-folder:active, .br-text-btn:active,
+.dock-btn:active, .capsule-btn:active { transform: scale(.96); }
+.br-item:active, .br-folder-item:active { transform: scale(.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  #editor:not([hidden]), #browser:not([hidden]) { animation: none; }
+}
+
+
+/* ═════════════ 2.32, этап 6: стекло, свечения полотна, плавная смена темы ═════════════ */
+
+/* Стеклянные меню и окно настроек: полупрозрачная панель + размытие, радиусы побольше */
+html .br-menu, html .strip-menu, html .export-menu, html .chat-menu, html .settings-card {
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.35);
+}
+html .br-menu, html .strip-menu, html .export-menu { border-radius: 14px; }
+
+/* Свечения на полотне (как в hero сайта): янтарь справа сверху, бирюза слева снизу.
+   ::before у #map лежит над фоном контейнера и под svg карты, клики не ловит. */
+#map::before {
+  content: '';
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 88% 8%, rgba(212, 136, 74, .12), transparent 70%),
+    radial-gradient(50% 50% at 6% 96%, rgba(95, 143, 136, .10), transparent 70%);
+}
+html[data-theme="light"] #map::before {
+  background:
+    radial-gradient(60% 55% at 88% 8%, rgba(212, 136, 74, .09), transparent 70%),
+    radial-gradient(50% 50% at 6% 96%, rgba(95, 143, 136, .07), transparent 70%);
+}
+
+/* Плавная смена темы: класс theme-fade вешает settings-state.js на ~0.38 с.
+   #map исключён: у него инлайн-фон от движка, там переход «залипал». */
+html.theme-fade *:not(#map) {
+  transition: background-color .32s ease, color .32s ease, border-color .32s ease,
+              box-shadow .32s ease, fill .32s ease, stroke .32s ease !important;
+}
+html.theme-fade #map, html.theme-fade #map * { transition: none !important; }
+
+/* Настройки: разделы - карточки (обёртка .settings-sect из settings.js) */
+.settings-sect {
+  margin: 0 0 14px;
+  padding: 18px 20px 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+}
+.settings-sect > .settings-h:first-child { margin-top: 0; }
+
+/* Переключатели-сегменты: мягче переход и лёгкий подъём активного */
+.settings-seg { transition: background .2s var(--ease), color .2s var(--ease), box-shadow .2s var(--ease), transform .15s var(--ease); }
+.settings-seg:active { transform: scale(.97); }
+
+
+/* ═════════════ 2.32: автоскрытие правой части дока ═════════════ */
+
+/* Класс dock-hide вешает ui.js на статистику (#dock-stat), поиск/фокус/ИИ,
+   группу с капсулой видов, экспорт и разделитель. Правая часть дока уезжает
+   вниз и гаснет через 3 с после ухода курсора из нижней зоны; раскладка не
+   меняется (dock - flex, transform не влияет на поток, .dock-spacer не тронут).
+   Притухание dock-idle остаётся поверх как было; opacity здесь важнее. */
+#dock .dock-hide,
+html #dock .dock-group.dock-hide,
+html #dock .dock-divider.dock-hide {
+  transition: transform .28s var(--ease), opacity .28s var(--ease);
+}
+html.dock-collapsed #dock .dock-hide {
+  transform: translateY(calc(100% + 24px));
+  opacity: 0 !important;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #dock .dock-hide,
+  html #dock .dock-group.dock-hide,
+  html #dock .dock-divider.dock-hide { transition: none; }
+}

@@ -1,0 +1,160 @@
+/* MindSheet v2.16 — большой просмотр картинки темы (ПЛАН-v2.8 §3).
+ *
+ * Слой поверх окна: тёмный фон rgba(0,0,0,.85), картинка по центру,
+ * кнопки «Скачать» и «Копировать», ✕ в углу.
+ *
+ * Показ/скрытие — через атрибут hidden (а не только opacity): закрытый
+ * просмотр не должен ловить клики и попадать в порядок табуляции.
+ */
+
+#prism-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;                 /* ниже окна настроек (у него свой слой) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(0, 0, 0, .85);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+
+#prism-viewer[hidden] { display: none; }
+#prism-viewer.is-open { opacity: 1; }
+
+/* ── картинка ───────────────────────────────────────────────── */
+
+#prism-viewer .pv-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 72px 8px;
+  cursor: zoom-out;
+}
+
+#prism-viewer .pv-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #17161a;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+  /* «можно увеличить колесом» — размер задаёт JS, а не CSS */
+  transition: transform .12s ease;
+  will-change: transform;
+  transform-origin: center center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#prism-viewer.is-zoomed .pv-img { cursor: grab; }
+#prism-viewer.is-panning .pv-img { cursor: grabbing; transition: none; }
+
+/* ── кнопки ─────────────────────────────────────────────────── */
+
+#prism-viewer .pv-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  padding-bottom: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#prism-viewer .pv-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .08);
+  color: #f4f1ec;
+  font: 500 12px/1 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: .2px;
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease, transform .12s ease;
+}
+
+#prism-viewer .pv-btn:hover {
+  background: rgba(255, 255, 255, .16);
+  border-color: rgba(255, 255, 255, .28);
+}
+
+#prism-viewer .pv-btn:active { transform: translateY(1px); }
+
+#prism-viewer .pv-btn:focus-visible {
+  outline: 2px solid #d9945c;
+  outline-offset: 2px;
+}
+
+#prism-viewer .pv-btn[disabled] {
+  opacity: .45;
+  cursor: default;
+}
+
+#prism-viewer .pv-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+/* ── ✕ ──────────────────────────────────────────────────────── */
+
+#prism-viewer .pv-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07);
+  color: #f4f1ec;
+  cursor: pointer;
+  transition: background .14s ease;
+}
+
+#prism-viewer .pv-close:hover { background: rgba(255, 255, 255, .18); }
+#prism-viewer .pv-close:focus-visible { outline: 2px solid #d9945c; outline-offset: 2px; }
+
+#prism-viewer .pv-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── подпись и подсказка ────────────────────────────────────── */
+
+#prism-viewer .pv-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16px;
+  text-align: center;
+  font: 400 11px/1.2 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  color: rgba(244, 241, 236, .55);
+  letter-spacing: .4px;
+  pointer-events: none;
+  padding: 0 80px;
+}
+
+/* В светлой теме окна просмотр остаётся тёмным (R5) — это норма. */
+@media (prefers-reduced-motion: reduce) {
+  #prism-viewer, #prism-viewer .pv-img { transition: none; }
+}

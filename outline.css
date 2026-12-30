@@ -1,0 +1,179 @@
+/* MindSheet v2.21 — вид списком (outline, N1).
+   Только переменные ui.css (--bg-0, --panel, --panel-2, --ink, --ink-2,
+   --line, --line-soft, --amber) — работают обе темы. */
+
+#outline-view {
+  position: fixed;
+  top: var(--topbar-h, 56px);
+  bottom: var(--dock-h, 56px);
+  left: 0;
+  right: 0;
+  z-index: 30;                       /* выше карты/слоёв (6), ниже окон (60+) */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-0);
+  color: var(--ink);
+  box-sizing: border-box;
+}
+#outline-view[hidden] { display: none !important; }
+#outline-view * { box-sizing: border-box; }
+
+.outline-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-1);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.outline-title {
+  font: 600 15px/1.2 var(--font-body, -apple-system, system-ui, sans-serif);
+  color: var(--ink);
+  letter-spacing: .01em;
+}
+
+.outline-count {
+  font: 400 12px/1 var(--font-mono, ui-monospace, Menlo, monospace);
+  color: var(--ink-2);
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.outline-head-spacer { flex: 1 1 auto; }
+
+.outline-close {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  font: 400 14px/1 var(--font-body, sans-serif);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.outline-close:hover { background: var(--panel-2); color: var(--ink); }
+.outline-close:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+#outline-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 0 18px;
+  outline: none;
+}
+
+.ol-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 3px 16px 3px calc(var(--ol-depth, 0) * 22px + 12px);
+  color: var(--ink);
+  font: 400 14px/1.35 var(--font-body, -apple-system, system-ui, sans-serif);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ol-row:hover { background: var(--panel-2); }
+.ol-row.is-root > .ol-text { font-weight: 600; }
+.ol-row.is-editing { background: var(--panel-2); }
+
+.ol-caret,
+.ol-caret-spacer {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+.ol-caret {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 400 11px/1 var(--font-body, sans-serif);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(.2, .8, .2, 1);
+}
+.ol-caret:hover { background: var(--panel-3, var(--panel-2)); color: var(--ink); }
+.ol-caret:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+.ol-caret.is-collapsed { transform: rotate(-90deg); }
+
+.ol-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 72%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ol-row.is-editing .ol-text {
+  flex: 1 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--panel);
+  outline: 2px solid var(--amber);
+  outline-offset: 0;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ol-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font: 500 11px/1 var(--font-body, -apple-system, system-ui, sans-serif);
+  color: var(--ink-2);
+  background: var(--panel-2);
+  white-space: nowrap;
+}
+.ol-task { font-size: 13px; padding: 0 2px; background: transparent; color: var(--ink-2); }
+.ol-task.is-done { color: var(--amber-ink, var(--amber)); }
+.ol-tag { color: var(--ink-2); }
+.ol-note { color: var(--amber); background: transparent; font-size: 14px; padding: 0 2px; }
+.ol-gen { color: var(--amber-ink, var(--amber)); }
+
+.outline-foot {
+  flex: 0 0 auto;
+  padding: 8px 18px 10px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--bg-1);
+  color: var(--ink-2);
+  font: 400 12px/1.3 var(--font-body, -apple-system, system-ui, sans-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ol-caret { transition: none; }
+}
+
+/* Кнопки дока «Вид списком» / «Презентация» */
+#btn-outline-dock.is-active,
+#btn-present-dock.is-active {
+  color: var(--amber);
+}

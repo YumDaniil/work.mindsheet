@@ -1,0 +1,225 @@
+/* MindSheet v2.23 — «Матрица» (L2): вид-таблица ветвей.
+   Оверлей по образцу outline/Ганта: между шапкой и доком, токены ui.css —
+   работают обе темы. Таблица скроллится внутри #matrix-body, страница — нет. */
+
+#matrix-view {
+  position: fixed;
+  top: var(--topbar-h, 56px);
+  bottom: var(--dock-h, 56px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-width: 100vw;
+  background: var(--bg-0);
+  color: var(--ink);
+  box-sizing: border-box;
+}
+#matrix-view[hidden] { display: none !important; }
+#matrix-view * { box-sizing: border-box; }
+html.is-presenting #matrix-view,
+html.is-pitch #matrix-view { display: none !important; }
+
+.mx-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg-1);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.mx-title {
+  font: 600 15px/1.2 var(--font-body, -apple-system, system-ui, sans-serif);
+  color: var(--ink);
+  letter-spacing: .01em;
+}
+
+.mx-sub {
+  font: 400 12px/1 var(--font-body, -apple-system, system-ui, sans-serif);
+  color: var(--ink-2);
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  white-space: nowrap;
+}
+
+.mx-count {
+  font: 400 12px/1 var(--font-mono, ui-monospace, Menlo, monospace);
+  color: var(--ink-2);
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-head-spacer { flex: 1 1 auto; }
+
+.mx-close {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  font: 400 14px/1 var(--font-body, sans-serif);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mx-close:hover { background: var(--panel-2); color: var(--ink); }
+.mx-close:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+#matrix-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: 14px 18px 24px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Таблица: колонки — ветви 1-го уровня, строки — их дети. */
+.mx-table {
+  width: 100%;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.mx-table thead th {
+  position: sticky;
+  top: -14px;
+  z-index: 2;
+  background: var(--bg-0);
+  padding: 0 0 8px;
+  vertical-align: bottom;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.mx-col { min-width: 150px; }
+
+.mx-col-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 600 13px/1.25 var(--font-body, -apple-system, system-ui, sans-serif);
+  text-align: left;
+  cursor: pointer;
+}
+.mx-col-btn:hover { background: var(--panel-2); border-color: var(--amber); }
+.mx-col-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+.mx-col-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mx-col-n {
+  flex: 0 0 auto;
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--ink-2);
+  font: 500 11px/1.2 var(--font-mono, ui-monospace, Menlo, monospace);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.mx-td {
+  padding: 0 0 6px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line-soft);
+}
+.mx-td:not(:last-child) { padding-right: 10px; }
+
+.mx-cell-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 400 13px/1.35 var(--font-body, -apple-system, system-ui, sans-serif);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mx-cell-btn:hover { background: var(--panel-2); border-color: var(--amber); }
+.mx-cell-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+.mx-td.is-empty .mx-dash {
+  display: block;
+  min-height: 38px;
+  padding: 8px 10px;
+  color: var(--ink-2);
+  opacity: .55;
+  font: 400 13px/1.35 var(--font-body, -apple-system, system-ui, sans-serif);
+}
+
+.mx-empty {
+  padding: 36px 12px;
+  text-align: center;
+  color: var(--ink-2);
+  font: 400 14px/1.4 var(--font-body, -apple-system, system-ui, sans-serif);
+}
+
+.mx-foot {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--line-soft);
+  padding: 8px 18px;
+  background: var(--bg-1);
+  color: var(--ink-2);
+  font: 400 11.5px/1.3 var(--font-body, -apple-system, system-ui, sans-serif);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#btn-matrix-dock.is-active {
+  background: var(--amber, #c8804a);
+  color: var(--on-amber, #141210);
+}
+
+/* Узкое окно: колонки уже, отступы меньше — таблица скроллится внутри. */
+@media (max-width: 860px) {
+  #matrix-body { padding: 10px 12px 18px; }
+  .mx-col { min-width: 120px; }
+  .mx-table thead th { top: -10px; }
+  .mx-head { padding: 8px 12px 8px 14px; }
+  .mx-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-cell-btn, .mx-col-btn { transition: none !important; }
+}

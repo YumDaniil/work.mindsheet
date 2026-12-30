@@ -1,0 +1,458 @@
+/* MindSheet v1.4.1 — полоса овалов листов НАВЕРХУ (ПЛАН-v1.4.1 §3, §4).
+   Свёрнутое состояние панели листов (panel='strip'): горизонтальный ряд
+   отдельных овалов-«таблеток» в верхней строке окна, правее названия карты.
+
+   Геометрия (§3.1) — от живых токенов ui.css, не «на глаз»:
+     --strip-top     8px   = центр 28, как у названия карты и кнопок окна
+     --strip-left    от --title-right: правый край #map-title + 12 (не левее 80)
+     --strip-h       40px  = 32 (овал) + 2×4 (padding)
+     овал            h 32, r 16 (= h/2), padding 0 12, max-width 180, min-width 64
+     полоса          right 16, r 20 (= h/2), z-index 30
+   Полоса МЕЖДУ холстом (0) и доками (10) — но стоит выше дока (30): меню 40,
+   поиск 60, настройки 100 остаются сверху. */
+
+:root {
+  /* 1.4.1: полоса переехала НАВЕРХ (было bottom: 68px).
+     8px, а не 12: центр полосы (8 + 40/2 = 28) совпадает с центром
+     названия карты и кнопок окна (.topbar > * margin-top: 12 → 12 + 32/2 = 28). */
+  --strip-top: 8px;
+  --strip-left: var(--title-right, 80px);  /* место под кнопки окна; уточняется в sheet-strip.js */
+  --strip-h: 40px;
+  --strip-oval-h: 32px;
+  --strip-pad-x: 10px;
+  --strip-gap: 6px;
+  --strip-radius: 20px;
+  --strip-oval-r: 16px;
+}
+
+/* ───────────── желоб полосы ───────────── */
+
+.sheet-strip {
+  position: absolute;
+  left: var(--strip-left);
+  right: 16px;
+  top: var(--strip-top);
+  bottom: auto;
+  height: var(--strip-h);
+  z-index: 30;
+  min-width: 0;
+  max-width: calc(100% - 96px);
+  border-radius: var(--strip-radius);
+  /* 1.4.1 §3.2: наверху рамка желоба читалась бы как вторая шапка —
+     полоса целиком прозрачна, видны только овалы и разделитель. */
+  border: 0;
+  background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  /* до .rail-ready полосы нет вовсе — нет «пустого желоба» в первом кадре (§3.6) */
+  display: none;
+}
+
+/* подложка-«стекло» половинной плотности — через ::before, не через opacity
+   (иначе гасит и овалы, §3.2) */
+.sheet-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--chrome-fill);
+  box-shadow: var(--chrome-shadow);
+  -webkit-backdrop-filter: var(--chrome-blur, blur(14px) saturate(1.4));
+  backdrop-filter: var(--chrome-blur, blur(14px) saturate(1.4));
+  opacity: .45;
+  pointer-events: none;
+  /* 1.4.1 §3.2: полоса наверху — стеклянная подложка выглядела бы второй
+     шапкой. Убрана: овалы без фона (1.4), сверху только текст. */
+  display: none;
+}
+
+/* показываем только в режиме полосы, только после старта и только когда
+   JS уже снял hidden (иначе на первом кадре / в режиме панели виден пустой
+   желоб — display перебил бы атрибут hidden у элемента) */
+html[data-rail="strip"].rail-ready .sheet-strip:not([hidden]) { display: block; }
+.sheet-strip[hidden] { display: none !important; }
+/* «Рейл листов» выключен — полосы нет (§R11) */
+html[data-rail="off"] .sheet-strip { display: none !important; }
+/* полоса — не панель: панель в режиме полосы скрыта (§5) */
+html[data-rail="strip"] .rail { display: none; }
+
+/* вход в полосу: 180 мс «подъём из дока» на старте / 160 мс «проявление»
+   при переключении панель→полоса (§3.6).
+   1.4.1: у переиспользованного элемента анимация с `both` застывала в кадре
+   `from` (translateY(6px)) — полоса садилась на 6 px ниже названия (центр 34
+   vs 28). Поэтому «подъём» — только на первом показе (data-strip-boot="boot",
+   снимается в "ready" на следующем кадре, см. sheet-strip.js), дальше — reveal
+   без сдвига. */
+@keyframes strip-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes strip-reveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+html[data-rail="strip"].rail-ready .sheet-strip:not([hidden]) {
+  animation: strip-reveal 160ms var(--ease-sheet) both;
+}
+html[data-strip-boot="boot"][data-rail="strip"].rail-ready .sheet-strip:not([hidden]) {
+  animation: strip-in 180ms var(--ease-sheet) both;
+}
+
+/* ───────────── скроллер ───────────── */
+
+.sheet-strip-scroller {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--strip-gap);
+  padding: 4px var(--strip-pad-x);
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-3) transparent;
+}
+
+.sheet-strip-scroller::-webkit-scrollbar { height: 6px; }
+.sheet-strip-scroller::-webkit-scrollbar-track { background: transparent; }
+.sheet-strip-scroller::-webkit-scrollbar-thumb {
+  background: var(--panel-3);
+  border-radius: 3px;
+}
+.sheet-strip-scroller::-webkit-scrollbar-thumb:hover { background: var(--ink-2); }
+
+/* затухание краёв: классы ставит scroll-обработчик (§3.3) */
+.sheet-strip-scroller.is-fad-l {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px);
+  mask-image: linear-gradient(90deg, transparent, #000 16px);
+}
+.sheet-strip-scroller.is-fad-r {
+  -webkit-mask-image: linear-gradient(270deg, transparent, #000 16px);
+  mask-image: linear-gradient(270deg, transparent, #000 16px);
+}
+.sheet-strip-scroller.is-fad-l.is-fad-r {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+}
+
+/* 1.4.1 §4.1 п.2: разделитель между названием карты (в шапке, слева от полосы)
+   и первым овалом. Стоит ВНЕ скроллера — не уезжает при прокрутке полосы.
+   Высота 20, центр 28 = центр овалов и названия. */
+.strip-sep {
+  position: absolute;
+  left: -7px;                        /* 6 px зазор от названия + 1 px линия */
+  top: 50%;
+  width: 1px;
+  height: 20px;
+  margin-top: -10px;
+  background: var(--line);
+  pointer-events: none;
+  z-index: 1;
+}
+.strip-sep[hidden] { display: none; }
+
+/* ───────────── овал ───────────── */
+
+.strip-oval {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--strip-oval-h);
+  min-width: 64px;
+  max-width: 180px;
+  padding: 0 12px;
+  border-radius: var(--strip-oval-r);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--ink-3);
+  font: 400 12px/1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  scroll-snap-align: center;
+  transition:
+    color 160ms var(--ease-sheet),
+    opacity 160ms var(--ease-sheet);
+  animation: none;
+}
+
+/* hover: подложка --panel-2 через ::after (.55) — стекло не ломается (§3.2) */
+.strip-oval::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--panel-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--ease-sheet);
+}
+.strip-oval:hover {
+  color: var(--ink-1);
+}
+
+/* номер листа */
+.strip-oval .strip-num {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 16px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-2);
+  opacity: .7;
+}
+
+/* подпись: длинные названия не растягивают полосу (§3.1) */
+.strip-oval .strip-label {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* активный: только цвет и вес, без плашки (§4.1) */
+.strip-oval.is-active {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-1);
+  font-weight: 600;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.strip-oval.is-active .strip-num {
+  color: var(--amber);
+  opacity: 1;
+}
+.strip-oval.is-active .strip-label { font-weight: 600; }
+.strip-oval.is-active::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--amber);
+  z-index: 2;
+}
+/* активный — полоска слева внутри овала; текст сдвигается на её ширину */
+.strip-oval.is-active { padding-left: 14px; }
+
+/* фокус с клавиатуры */
+.strip-oval:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+
+/* переименование на месте (§3.2, §3.5) */
+.strip-oval .strip-rename {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 2;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: min(168px, 40vw);
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--amber);
+  border-radius: 11px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+.strip-oval.is-renaming,
+.strip-oval:has(.strip-rename) {
+  background: transparent;
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ───────────── ПКМ-меню (§4) ─────────────
+   .export-menu даёт карточку --panel, r12, --menu-shadow, z-index 40 и
+   animation prism-menu-in 160ms (format-ui.css) — здесь только своё. */
+.strip-menu,
+.strip-menu[hidden],
+.strip-menu.is-open {
+  position: fixed;
+  inset: auto;
+  right: auto;
+  bottom: auto;
+  /* left/top — ТОЛЬКО из JS (inline). Здесь не задавать: перебивали бы
+     координаты курсора (v1.3.3 §3.2). */
+  width: auto;
+  height: auto;
+  min-width: 220px;
+  max-width: min(340px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: hidden;
+  z-index: 40;
+  padding: 6px;
+  transform-origin: top left;
+}
+
+.strip-menu-head {
+  padding: 5px 10px 7px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.strip-menu-list { display: block; }
+
+.strip-menu .menu-item.strip-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.strip-menu .strip-menu-item svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-2);
+}
+.strip-menu .strip-menu-item .menu-label {
+  font-weight: 500;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+/* длинный пункт («Переключить … в режим „Панели“») — выше 34 px */
+.strip-menu .strip-menu-item[data-act="panel"] { height: auto; min-height: 34px; padding-top: 7px; padding-bottom: 7px; align-items: center; }
+.strip-menu .strip-menu-item:hover,
+.strip-menu .strip-menu-item:focus,
+.strip-menu .strip-menu-item:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+.strip-menu .strip-menu-item:hover svg,
+.strip-menu .strip-menu-item:focus svg { color: var(--ink); }
+
+.strip-menu .strip-menu-item.is-danger:hover,
+.strip-menu .strip-menu-item.is-danger:focus {
+  background: var(--error-a12);
+  color: var(--error);
+}
+.strip-menu .strip-menu-item.is-danger:hover svg,
+.strip-menu .strip-menu-item.is-danger:focus svg { color: var(--error); }
+
+.strip-menu .strip-menu-item.is-disabled,
+.strip-menu .strip-menu-item[aria-disabled="true"] {
+  opacity: .45;
+  cursor: default;
+}
+.strip-menu .strip-menu-item.is-disabled:hover { background: transparent; color: var(--ink); }
+.strip-menu .strip-menu-item.is-disabled:hover svg { color: var(--ink-2); }
+
+.strip-menu .menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--line-soft);
+}
+
+/* ───────────── узкое окно ───────────── */
+@media (max-width: 720px) {
+  .sheet-strip { left: 12px; right: 12px; }
+}
+
+/* ───────────── reduced-motion (§3.6) — 1.4: без !important (анимации овалов нет) ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-rail="strip"].rail-ready .sheet-strip:not([hidden]) { animation: none; }
+  .strip-oval { animation: none; transition: none; }
+  .strip-oval::after { transition: none; }
+  .sheet-strip-scroller { scroll-behavior: auto; }
+  .strip-menu { animation: none; }
+}
+
+/* ───────────── Притухание овалов вместе с доком (1.3.3 §5) ─────────────
+   Тот же класс dock-idle (1000 мс после ухода с #dock + #sheet-strip).
+   Класс овала — .strip-oval (не .sheet-oval). hover на полосе и на самом
+   овале возвращает полную яркость (R4). Активный овал притухает вместе со
+   всеми, но янтарная полоска (is-active::before) при .68 и saturate(.6)
+   остаётся различимой — этого достаточно (R4, §5). */
+#sheet-strip .strip-oval,
+#sheet-strip .strip-oval * {
+  opacity: 1;
+  filter: saturate(1);
+  transition: opacity 240ms ease, filter 240ms ease;
+}
+/* Анимации у овала больше нет (animation: none §4.2), поэтому притухание
+   работает обычным каскадом, без !important. */
+html.dock-idle #sheet-strip .strip-oval,
+html.dock-idle #sheet-strip .strip-oval * {
+  opacity: .68;
+  filter: saturate(.6);
+  transition: opacity 240ms ease, filter 240ms ease;
+}
+#sheet-strip:hover .strip-oval,
+#sheet-strip:hover .strip-oval *,
+#sheet-strip .strip-oval:hover,
+#sheet-strip .strip-oval:hover * {
+  opacity: 1;
+  filter: saturate(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #sheet-strip .strip-oval,
+  #sheet-strip .strip-oval * { transition: none; }
+}
+
+
+/* ───────────── 2.19 (3.8): номер активного овала в светлой теме ─────────────
+   #c8804a при притухании дока (opacity .68) давал 2.01. Тёмный янтарь #9a5a28
+   на #f7f5f1 = 4.99, и номер активного овала больше не притухает. */
+html:not([data-theme="dark"]) #sheet-strip .strip-oval.is-active .strip-num {
+  color: #9a5a28;
+}
+html.dock-idle #sheet-strip .strip-oval.is-active .strip-num {
+  opacity: 1;
+  filter: saturate(1);
+}
+/* 2.19 (3.8): в светлой теме активный овал не притухает вместе с доком —
+   иначе #9a5a28 при opacity .68 даёт лишь 2.76 (нужно ≥ 4.5). */
+html.dock-idle:not([data-theme="dark"]) #sheet-strip .strip-oval.is-active,
+html.dock-idle:not([data-theme="dark"]) #sheet-strip .strip-oval.is-active * {
+  opacity: 1;
+  filter: saturate(1);
+}

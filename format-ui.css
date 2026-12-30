@@ -1,0 +1,107 @@
+/* MindSheet v1.3.2 — меню «Экспорт» (этап 3, переделан под нижний док).
+   Токены — ui.css (:root). Popover в стиле Prism: карточка --panel, 12 px радиус,
+   тень --menu-shadow (§7.4), строки 34 px.
+
+   В 1.2 кнопка ↥ живёт В ДОКЕ (внизу окна), меню открывается ВВЕРХ (§8.3):
+   координаты считаются от полосы дока — см. .export-menu ниже. */
+
+/* ───────────── меню ───────────── */
+.export-menu {
+  position: absolute;
+  bottom: calc(var(--dock-h, 64px) + 4px);   /* над полосой дока */
+  right: 16px;                               /* по правому краю окна */
+  min-width: 248px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--menu-shadow);
+  z-index: 40;
+  pointer-events: auto;                      /* .dock{pointer-events:none} (R13) */
+  transform-origin: bottom right;
+  animation: prism-menu-in 160ms var(--ease) both;
+}
+
+.export-menu[hidden] { display: none; }
+.export-menu.is-open { display: block; }
+
+/* 2.23 (R8): меню «⋯» дока — та же карточка, чуть уже и ближе к правому краю
+   (открывается из-под последней круглой кнопки, а не из-под «Экспорта»). */
+.dock-more-menu { right: 10px; min-width: 210px; }
+
+/* ПЛАН-v1.3.2 R1 — ОТМЕНЕНО в 1.4.1 §5: полоса переехала наверх, снизу теперь
+   только док (56). Меню на bottom: calc(--dock-h + 4) от полосы не страдает,
+   дополнительный подъём только оторвал бы его от дока. Оставлено закомментированным
+   для отката.
+html[data-rail="strip"] .export-menu:not(.strip-menu) {
+  bottom: calc(var(--dock-h, 64px) + var(--strip-h, 40px) + 12px);
+}
+*/
+
+@keyframes prism-menu-in {
+  from { opacity: 0; transform: translateY(4px) scale(.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.menu-item {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease);
+}
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+
+.menu-label {
+  font-weight: 600;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+
+.menu-hint {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: .3px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* разделитель между «своими» форматами и картинкой */
+.menu-item[data-format="png"] {
+  margin-top: 5px;
+  border-top: 1px solid var(--line-soft);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  padding-top: 5px;
+  height: 36px;
+}
+
+/* ───────────── скрытый input ───────────── */
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  left: -9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .export-menu { animation: none; }
+}

@@ -1,0 +1,308 @@
+/* MindSheet v1.6 — вкладка «Формат» (ПЛАН-v1.6 §3–§5).
+   Токены — ui.css (--panel, --line, --amber…), обе схемы. Классы с префиксом
+   fmt-, чтобы не пересекаться со «Раскладкой и вид» (.settings-*). */
+
+/* ───────────── группы ───────────── */
+.fmt-group {
+  margin: 0 0 6px;
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--line-soft);
+}
+.fmt-group:first-of-type { border-top: 0; padding-top: 2px; }
+
+.fmt-group-h {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: .01em;
+  color: var(--amber);
+}
+/* 2.19 (№ 32): в светлой теме #c8804a на белом = 3.16 (< 4.5).
+   Тёмный янтарь #a6652f на #fff = 4.64. */
+html:not([data-theme="dark"]) .fmt-group-h {
+  color: #a6652f;
+}
+
+.fmt-field {
+  margin: 0 0 14px;
+}
+
+.fmt-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.fmt-hint {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.fmt-hint-inline { margin: 0; }
+
+/* ───────────── цвет: input + чипы + hex ───────────── */
+.fmt-color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fmt-color {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.fmt-color::-webkit-color-swatch-wrapper { padding: 3px; }
+.fmt-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+.fmt-color:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.fmt-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fmt-chip {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, .12);
+  border-radius: 50%;
+  background: var(--chip);
+  cursor: pointer;
+  transition: transform var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+html[data-theme="dark"] .fmt-chip { border-color: rgba(255, 255, 255, .18); }
+.fmt-chip:hover { transform: scale(1.12); }
+.fmt-chip:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.fmt-chip[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--amber);
+}
+
+.fmt-hex {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ───────────── ползунки ───────────── */
+.fmt-range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fmt-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.fmt-range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.fmt-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(42, 39, 35, .18);
+}
+.fmt-range:hover::-webkit-slider-thumb { border-color: var(--amber); }
+.fmt-range:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+
+.fmt-range-out {
+  flex: 0 0 auto;
+  min-width: 40px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+/* ───────────── сегменты ───────────── */
+.fmt-seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-1);
+}
+
+.fmt-seg {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-hover) var(--ease), color var(--dur-hover) var(--ease),
+              box-shadow var(--dur-hover) var(--ease);
+}
+.fmt-seg:hover { color: var(--ink); }
+.fmt-seg.is-active {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--chrome-shadow);
+}
+.fmt-seg:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+/* ───────────── 2.11: цветовые гаммы карты ─────────────
+   Сетка 3×2: кнопка = шесть полосок (цвета линий по порядку) + подпись.
+   Активная — рамка цвета акцента, полоски «слиплись» в одну полосу. */
+.fmt-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fmt-palette {
+  -webkit-appearance: none;
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 7px 5px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-1);
+  color: var(--ink-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease),
+              color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease);
+}
+.fmt-palette:hover { color: var(--ink); border-color: var(--line); }
+.fmt-palette.is-active {
+  border-color: var(--amber);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--amber) inset;
+}
+.fmt-palette:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+.fmt-pal-bars {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.fmt-pal-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--pal);
+}
+
+.fmt-pal-label {
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ───────────── переключатель ───────────── */
+.fmt-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fmt-toggle-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--ink);
+}
+.fmt-toggle { position: absolute; opacity: 0; width: 0; height: 0; }
+.fmt-switch {
+  flex: 0 0 auto;
+  margin-left: auto;
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--panel-3);
+  transition: background var(--dur-hover) var(--ease);
+}
+.fmt-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(42, 39, 35, .25);
+  transition: transform var(--dur-hover) var(--ease);
+}
+.fmt-toggle:checked + .fmt-switch { background: var(--amber); }
+.fmt-toggle:checked + .fmt-switch::after { transform: translateX(14px); }
+.fmt-toggle:focus-visible + .fmt-switch { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.fmt-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Для невидимых радиокнопок группы [tabindex="-1"] (фокус — стрелками) */
+.fmt-seg:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+.fmt-seg[tabindex="-1"]:focus { outline: none; }
+
+/* 1.11 (§1): палитра при выключенном фоне — видна, но приглушена:
+   пользователь видит, какой цвет включится, и не теряет переключатель. */
+.fmt-sub { display: contents; }
+.fmt-sub.is-muted { opacity: 0.42; }
+.fmt-sub.is-muted .fmt-field,
+.fmt-sub.is-muted .fmt-color { pointer-events: none; }
