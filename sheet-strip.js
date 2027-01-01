@@ -17,6 +17,8 @@
 // Публично: initSheetStrip({ root, sheets, railState, toast }) → api;
 // окно — window.__strip для проверок.
 
+import * as mapTransfer from './map-transfer.js'
+
 const RENAME_MS = 140
 const MAX_LABEL = 148
 
@@ -26,7 +28,9 @@ const ICONS = {
   rename: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"></path><path d="M13.5 6.5l4 4"></path>',
   duplicate: '<rect x="8" y="8" width="12" height="12" rx="2.5"></rect><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"></path>',
   trash: '<path d="M4.5 6.5h15"></path><path d="M9.5 6.5V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3v2.8"></path><path d="M6.5 6.5l.8 12a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-12"></path><path d="M10 10.5v6M14 10.5v6"></path>',
-  panel: '<rect x="3" y="4.5" width="18" height="15" rx="3"></rect><path d="M9.5 4.5v15"></path>'
+  panel: '<rect x="3" y="4.5" width="18" height="15" rx="3"></rect><path d="M9.5 4.5v15"></path>',
+  paste: '<rect x="5" y="4" width="14" height="17" rx="2.5"></rect><path d="M9 4.5h6v3H9z"></path><path d="M9 12h6M9 16h4"></path>',
+  tomap: '<rect x="4" y="5" width="10" height="14" rx="2.5"></rect><path d="M14 12h7M18 8.5l3.5 3.5-3.5 3.5"></path>'
 }
 
 function icon (name) {
@@ -44,6 +48,13 @@ function icon (name) {
 
 const isReduced = () =>
   !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+/* 3.1.1: id открытой карты — из адреса редактора (#/map/<id>). */
+function currentMapId () {
+  const m = /^#\/map\/(.+)$/.exec(location.hash || '')
+  if (!m) return null
+  try { return decodeURIComponent(m[1]) } catch (_) { return m[1] }
+}
 
 /* ── модуль ──────────────────────────────────────────── */
 
@@ -400,6 +411,18 @@ export function initSheetStrip (o = {}) {
 
     addRow(list, { icon: 'rename', label: 'Переименовать', data: 'rename', action: doRename })
     addRow(list, { icon: 'duplicate', label: 'Дублировать лист', data: 'duplicate', action: doDuplicate })
+    /* 3.1.1: лист → отдельная карта */
+    addRow(list, { icon: 'tomap', label: 'Сделать из листа карту', data: 'tomap', action: doToMap })
+    /* 3.1.1: вставить копии листов скопированной карты (только в другую карту) */
+    const buf = mapTransfer.getTransfer()
+    if (buf && String(buf.mapId) !== String(currentMapId())) {
+      addRow(list, {
+        icon: 'paste',
+        label: 'Вставить из карты «' + buf.title + '»' + (buf.count > 1 ? ' (' + buf.count + ')' : ''),
+        data: 'paste',
+        action: doPaste
+      })
+    }
     addSep(list)
     addRow(list, {
       icon: 'trash',
@@ -464,6 +487,26 @@ export function initSheetStrip (o = {}) {
     } else {
       toast('Дублирование недоступно')
     }
+  }
+
+  /* 3.1.1: вставить листы из буфера «Скопировать как лист» в открытую карту */
+  function doPaste () {
+    const res = mapTransfer.pasteTransferInto(getSheets(), currentMapId())
+    if (!res.ok) { toast(res.error || 'Не удалось вставить'); return }
+    toast('Добавлено: ' + res.added + ' ' + res.word + ' из карты «' + res.source + '»')
+  }
+
+  /* 3.1.1: лист → новая карта (копия; лист в этой карте остаётся) */
+  function doToMap (id) {
+    const sm = getSheets()
+    if (!sm || !Array.isArray(sm.sheets)) { toast('Лист не найден'); return }
+    try { sm.snapshotActive() } catch (_) {}
+    const sheet = sm.sheets.find(s => s.id === id)
+    if (!sheet) { toast('Лист не найден'); return }
+    const res = mapTransfer.sheetToMap(sheet)
+    if (!res) { toast('Не удалось создать карту'); return }
+    toast('Создана карта «' + res.title + '»')
+    location.hash = '#/map/' + encodeURIComponent(res.id)
   }
 
   function doRemove (id) {

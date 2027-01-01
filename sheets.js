@@ -558,6 +558,47 @@ export class SheetManager {
     return copy
   }
 
+  /* 3.1.1: вставить копии листов из другой карты («Скопировать как лист»).
+     sheetList: [{ title, data }]. Имя: «<имя> (Из карты «<карта>»)», занятое —
+     « (2)», « (3)»… Копии встают после активного листа; активным становится
+     первый вставленный. Возвращает массив добавленных листов. */
+  pasteSheets(sheetList, sourceTitle) {
+    if (!Array.isArray(sheetList) || !sheetList.length) return []
+    this.snapshotActive()
+    const from = String(sourceTitle == null ? '' : sourceTitle).trim() || 'Карта'
+    let at = Math.max(0, this.activeIndex) + 1
+    const added = []
+    sheetList.forEach(src => {
+      if (!src || !src.data || !src.data.root) return
+      const base = (String(src.title || 'Лист').trim() || 'Лист') + ' (Из карты «' + from + '»)'
+      const title = this._uniqueSheetTitle(base)
+      const sheet = { id: makeId(), title, data: JSON.parse(JSON.stringify(src.data)) }
+      this.sheets.splice(at, 0, sheet)
+      at++
+      added.push(sheet)
+    })
+    if (!added.length) return []
+    this._renderBar()
+    this._persistNow()
+    this.switchTo(added[0].id, { force: true })
+    this._notify({ reason: 'add' })
+    return added
+  }
+
+  /* 3.1.1: имя листа не длиннее 48 знаков; если занято — « (2)», « (3)»… */
+  _uniqueSheetTitle(base) {
+    const MAX = 48
+    const taken = new Set(this.sheets.map(s => s.title))
+    const first = base.slice(0, MAX)
+    if (!taken.has(first)) return first
+    for (let n = 2; n < 1000; n++) {
+      const suf = ' (' + n + ')'
+      const cand = base.slice(0, MAX - suf.length) + suf
+      if (!taken.has(cand)) return cand
+    }
+    return first
+  }
+
   /* Первый свободный номер для названия «Лист N». */
   _nextSheetNumber() {
     let n = this.sheets.length + 1

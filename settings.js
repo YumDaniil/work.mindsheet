@@ -66,7 +66,7 @@ const TABS = [
   { id: 'about', label: 'О программе', icon: iconAbout }
 ]
 
-const APP_VERSION = '3.0.0'
+const APP_VERSION = '3.1.1'
 const ENGINE_VERSION = '0.14.0-fix.3'
 
 const KEYS_TABLE = [

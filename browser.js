@@ -13,6 +13,17 @@ import * as lib from './library.js'
 import { renderThumb } from './thumbnails.js'
 import { TEMPLATES, templateData } from './templates.js'
 import { openHistoryDialog } from './history.js'
+import * as mapTransfer from './map-transfer.js'
+
+/* 3.1.1: тост обзора — #toast лежит вне #editor (index.html) и виден из обзора */
+function toast(msg) {
+  const t = document.getElementById('toast')
+  if (!t) return
+  t.textContent = msg
+  t.classList.add('show')
+  clearTimeout(t._timer)
+  t._timer = setTimeout(() => t.classList.remove('show'), 3200)
+}
 
 const VIEW_KEY = 'mindsheet.browserview'
 const FILTER_KEY = 'mindsheet.browserfilter'
@@ -1000,6 +1011,20 @@ function openCardMenu(id, x, y) {
     lib.rename(copy.id, (map.title || 'Карта') + ' (копия)')
     closeMenu()
     render()
+  })
+  /* 3.1.1: карта целиком (все листы) — в буфер «Скопировать как лист».
+     Вставить можно в другой карте: меню листа → «Вставить из карты «X»». */
+  menuItem(menu, 'Скопировать как лист', '', async () => {
+    closeMenu()
+    const res = await mapTransfer.copyMapAsSheets(id)
+    if (!res) {
+      toast('Не удалось скопировать карту')
+      return
+    }
+    toast(
+      'Скопировано: «' + res.title + '» — ' + res.count + ' ' + res.word +
+      '. В другой карте: меню листа → «Вставить из карты «' + res.title + '»»'
+    )
   })
   menuItem(menu, 'Удалить', 'is-danger', () => { closeMenu(); act('remove', id, map.title) })
   placeAt(menu, x, y)
