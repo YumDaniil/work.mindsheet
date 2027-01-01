@@ -11,7 +11,6 @@
 
 import * as lib from './library.js'
 import { renderThumb } from './thumbnails.js'
-import { TEMPLATES, templateData } from './templates.js'
 import { openHistoryDialog } from './history.js'
 import * as mapTransfer from './map-transfer.js'
 
@@ -75,7 +74,6 @@ const state = {
   renameFolderId: null, // папка, переименовываемая на месте
   panelCollapsed: false, // 2.10: левая панель свёрнута
   edgeTimer: 0,          // 2.10: таймер зоны у левого края
-  templatesOpen: false,  // 2.18: меню шаблонов у «✎»
   handlers: {}
 }
 
@@ -763,103 +761,7 @@ function act(kind, id, arg) {
 }
 
 
-/* ── 2.18: меню шаблонов у «✎» (ПЛАН-v2.18 §6) ─────── */
-
-function placeTemplates(menu, btn) {
-  const r = btn ? btn.getBoundingClientRect() : null
-  const vw = window.innerWidth
-  menu.style.top = (r ? Math.round(r.bottom + 8) : 64) + 'px'
-  const w = menu.offsetWidth || 230
-  const left = r ? Math.round(r.right - w) : vw - w - 16
-  menu.style.left = Math.max(8, Math.min(vw - w - 8, left)) + 'px'
-}
-
-function closeTemplatesMenu() {
-  const m = document.getElementById('br-templates')
-  if (m) m.remove()
-  state.templatesOpen = false
-  document.removeEventListener('pointerdown', onTplOutside, true)
-  document.removeEventListener('keydown', onTplEsc, true)
-}
-
-function onTplOutside(ev) {
-  const m = document.getElementById('br-templates')
-  if (m && m.contains(ev.target)) return
-  const btn = document.getElementById('br-new')
-  if (btn && btn.contains(ev.target)) return
-  closeTemplatesMenu()
-}
-
-function onTplEsc(ev) {
-  if (ev.key === 'Escape') {
-    ev.stopPropagation()
-    closeTemplatesMenu()
-  }
-}
-
-export function openTemplatesMenu() {
-  const existing = document.getElementById('br-templates')
-  if (existing) { closeTemplatesMenu(); return null }
-  const btn = document.getElementById('br-new')
-  const menu = el('div', 'br-menu br-templates')
-  menu.id = 'br-templates'
-  menu.setAttribute('role', 'menu')
-  menu.setAttribute('aria-label', 'Шаблон карты')
-  TEMPLATES.forEach(tpl => {
-    const b = el('button', 'br-menu-item br-tpl-item')
-    b.type = 'button'
-    b.setAttribute('role', 'menuitem')
-    b.dataset.template = tpl.id
-    b.appendChild(el('span', 'br-tpl-title', tpl.menuTitle || tpl.title))
-    if (tpl.hint) b.appendChild(el('span', 'br-tpl-hint', tpl.hint))
-    b.addEventListener('click', ev => {
-      ev.stopPropagation()
-      closeTemplatesMenu()
-      createFromTemplate(tpl)
-    })
-    menu.appendChild(b)
-  })
-  document.body.appendChild(menu)
-  state.templatesOpen = true
-  placeTemplates(menu, btn)
-  setTimeout(() => {
-    if (!state.templatesOpen) return
-    document.addEventListener('pointerdown', onTplOutside, true)
-    document.addEventListener('keydown', onTplEsc, true)
-  }, 0)
-  return menu
-}
-
-/** Новая карта из шаблона: lib.create(title, { data }) → открыть карту. */
-export function createFromTemplate(tpl, title) {
-  try {
-    const scheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
-    const data = templateData(tpl, scheme)
-    const map = lib.create(title || tpl.title, { data, folderId: currentFolderId() })
-    if (typeof state.handlers.onChanged === 'function') state.handlers.onChanged('create', map.id)
-    render()
-    open(map.id)
-    return map
-  } catch (err) {
-    state.errors.push('template: ' + err.message)
-    return null
-  }
-}
-
-export function closeTemplates() {
-  closeTemplatesMenu()
-}
-
-export function templates() {
-  return TEMPLATES.map(t => ({ id: t.id, title: t.title, hint: t.hint, nodes: countTemplateNodes(t.tree) }))
-}
-
-function countTemplateNodes(tree) {
-  let n = 0
-  const walk = t => { if (!t) return; n++; (t.children || []).forEach(walk) }
-  walk(tree)
-  return n
-}
+/* 3.1.2: шаблоны убраны — «✎» сразу создаёт пустую карту. */
 
 export function open(id) {
   if (typeof state.handlers.onOpen === 'function') state.handlers.onOpen(id)
@@ -1195,7 +1097,8 @@ export function init(handlers = {}) {
   if (bNew) bNew.addEventListener('click', ev => {
     ev.preventDefault()
     ev.stopPropagation()
-    openTemplatesMenu()
+    /* 3.1.2: моментальное создание карты — сразу пустая карта, без меню шаблонов */
+    act('create')
   })
   const bView = document.getElementById('br-view')
   if (bView) bView.addEventListener('click', toggleView)
@@ -1433,11 +1336,7 @@ const api = {
   togglePanel,
   isPanelCollapsed: () => state.panelCollapsed,
   errors: () => state.errors.slice(),
-  state: () => ({ filter: state.filter, folderId: state.folderId, view: state.view, query: state.query }),
-  openTemplatesMenu,
-  createFromTemplate,
-  closeTemplates,
-  templates
+  state: () => ({ filter: state.filter, folderId: state.folderId, view: state.view, query: state.query })
 }
 
 export default api

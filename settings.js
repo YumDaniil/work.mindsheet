@@ -66,7 +66,7 @@ const TABS = [
   { id: 'about', label: 'О программе', icon: iconAbout }
 ]
 
-const APP_VERSION = '3.1.1'
+const APP_VERSION = '3.1.2'
 const ENGINE_VERSION = '0.14.0-fix.3'
 
 const KEYS_TABLE = [
@@ -451,7 +451,7 @@ export function initSettings(opts) {
     return [
       '<h2 class="settings-h">MCP-сервер</h2>',
       '<p class="settings-note">Внешние ИИ-клиенты могут читать и править ваши карты. ' +
-      'Сервер работает, пока открыто приложение.</p>',
+      'Сервер запускается вместе с приложением (работает по умолчанию) и живёт, пока оно открыто.</p>',
 
       '<div class="settings-field">',
       '  <div class="settings-label">Состояние</div>',

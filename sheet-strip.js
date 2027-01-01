@@ -49,7 +49,7 @@ function icon (name) {
 const isReduced = () =>
   !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
-/* 3.1.1: id открытой карты — из адреса редактора (#/map/<id>). */
+/* 3.1.2: id открытой карты — из адреса редактора (#/map/<id>). */
 function currentMapId () {
   const m = /^#\/map\/(.+)$/.exec(location.hash || '')
   if (!m) return null
@@ -411,9 +411,9 @@ export function initSheetStrip (o = {}) {
 
     addRow(list, { icon: 'rename', label: 'Переименовать', data: 'rename', action: doRename })
     addRow(list, { icon: 'duplicate', label: 'Дублировать лист', data: 'duplicate', action: doDuplicate })
-    /* 3.1.1: лист → отдельная карта */
+    /* 3.1.2: лист → отдельная карта */
     addRow(list, { icon: 'tomap', label: 'Сделать из листа карту', data: 'tomap', action: doToMap })
-    /* 3.1.1: вставить копии листов скопированной карты (только в другую карту) */
+    /* 3.1.2: вставить копии листов скопированной карты (только в другую карту) */
     const buf = mapTransfer.getTransfer()
     if (buf && String(buf.mapId) !== String(currentMapId())) {
       addRow(list, {
@@ -489,14 +489,14 @@ export function initSheetStrip (o = {}) {
     }
   }
 
-  /* 3.1.1: вставить листы из буфера «Скопировать как лист» в открытую карту */
+  /* 3.1.2: вставить листы из буфера «Скопировать как лист» в открытую карту */
   function doPaste () {
     const res = mapTransfer.pasteTransferInto(getSheets(), currentMapId())
     if (!res.ok) { toast(res.error || 'Не удалось вставить'); return }
     toast('Добавлено: ' + res.added + ' ' + res.word + ' из карты «' + res.source + '»')
   }
 
-  /* 3.1.1: лист → новая карта (копия; лист в этой карте остаётся) */
+  /* 3.1.2: лист → новая карта (копия; лист в этой карте остаётся) */
   function doToMap (id) {
     const sm = getSheets()
     if (!sm || !Array.isArray(sm.sheets)) { toast('Лист не найден'); return }
